@@ -1,5 +1,7 @@
 # Planless
 
+Ce projet a été réalisé avec l'aide de l'IA (Claude Code) : je donne les idées, je choisis le résultat, je teste, je refais.
+
 Agenda façon carnet, en double page : jour, semaine, mois, année, tâches, rappels et notes.
 Gratuit, open source, sans compte, sans pub, utilisable hors ligne. Les données restent sur ton appareil.
 
