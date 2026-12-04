@@ -845,6 +845,8 @@ document.addEventListener('click', e => {
     case 'acLogout': Sync.logout(); break;
     case 'wLogin': case 'wRegister': Sync.enter(act === 'wRegister', true); break;
     case 'wSkip': welcomeDone(); break;
+    case 'install': $('#settings').close(); Install.run(); break;
+    case 'instClose': Install.hide(true); break;
     case 'acPass': Sync.passForm(true); break;
     case 'acPassCancel': Sync.passForm(false); break;
     case 'acPassSave': Sync.changePass(); break;
@@ -933,8 +935,41 @@ matchMedia('(min-width: 900px)').addEventListener?.('change', render);
 window.addEventListener('storage', e => { if (e.key === KEY) { db = loadDb() || db; render(); } });
 applyTheme(); render(); setTimeout(checkReminders, 1500); setTimeout(() => Sync.now(), 800);
 /* premier lancement : on demande si on veut un compte (une seule fois) */
-function welcomeDone() { prefs.welcomed = true; savePrefs(); const w = $('#welcome'); if (w.open) w.close(); }
+function welcomeDone() { prefs.welcomed = true; savePrefs(); const w = $('#welcome'); if (w.open) w.close(); setTimeout(Install.offer, 600); }
 $('#welcome').addEventListener('cancel', () => { prefs.welcomed = true; savePrefs(); });
+/* ---------- installation sur l'écran d'accueil ----------
+   Android, Chrome et Edge : vrai bouton « Installer » (une touche). iPhone et iPad : Apple ne le permet pas,
+   on montre où toucher dans Safari. Rien n'est affiché si l'appli est déjà installée. */
+const SHARE = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const ADDHOME = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+const Install = {
+  evt: null,
+  standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+  ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
+  can() { return !this.standalone && (!!this.evt || this.ios); },
+  sync() { $('#instGrp').hidden = !this.can(); },
+  offer() { // proposé une fois, sans gêner l'accueil
+    Install.sync();
+    if (!Install.can() || prefs.instHidden || $('#welcome').open) return;
+    Install.show();
+  },
+  show() {
+    const b = $('#instBar');
+    b.innerHTML = this.evt
+      ? `<img src="icons/icon.svg" alt=""><div><b>Installe Planless</b><span>Sur ton écran d'accueil, comme une vraie appli.</span></div><button class="ib-go" data-act="install">Installer</button><button class="ib-x" data-act="instClose" aria-label="Fermer">×</button>`
+      : `<img src="icons/icon.svg" alt=""><div><b>Ajoute Planless à ton écran d'accueil</b><span>Dans Safari, touche <i class="ib-ic">${SHARE}</i> Partager, puis <i class="ib-ic">${ADDHOME}</i> « Sur l'écran d'accueil ».</span><small>Pas d'icône Partager en bas&nbsp;? Elle est dans le menu ⋯</small></div><button class="ib-x" data-act="instClose" aria-label="Fermer">×</button>`;
+    b.hidden = false; requestAnimationFrame(() => b.classList.add('show'));
+  },
+  hide(forever) { const b = $('#instBar'); b.classList.remove('show'); setTimeout(() => (b.hidden = true), 300); if (forever) { prefs.instHidden = true; savePrefs(); } },
+  async run() {
+    if (this.evt) { const e = this.evt; this.evt = null; e.prompt(); const r = await e.userChoice.catch(() => null); this.hide(r?.outcome === 'accepted'); this.sync(); }
+    else if (this.ios) this.show();
+  },
+};
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); Install.evt = e; Install.offer(); });
+addEventListener('appinstalled', () => { Install.evt = null; Install.standalone = true; Install.hide(true); Install.sync(); toast('Planless est installé'); });
+
 if (!prefs.welcomed && !Sync.acc && !db.items.length) $('#welcome').showModal();
 else if (!prefs.welcomed) { prefs.welcomed = true; savePrefs(); }
+setTimeout(Install.offer, 1200);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('sw.js').catch(() => {});

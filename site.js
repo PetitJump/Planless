@@ -22,6 +22,7 @@ const ua = navigator.userAgent;
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const mine = ios ? 'iphone' : /Android/.test(ua) ? 'android' : 'pc';
 $(`.inst[data-dev="${mine}"]`)?.classList.add('is-mine');
+if (mine === 'pc') document.documentElement.classList.add('on-pc');
 
 // onglet de la section visible
 const tabs = $$('.tabs a');

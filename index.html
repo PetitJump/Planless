@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=11">
-<script src="liens.js?v=11"></script>
-<script src="site.js?v=11" defer></script>
+<link rel="stylesheet" href="site.css?v=12">
+<script src="liens.js?v=12"></script>
+<script src="site.js?v=12" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -151,6 +151,10 @@
     <section class="sec" id="installer">
       <h2>Installer <mark style="--m:var(--sport)">Planless</mark></h2>
       <p class="sub">Choisis ton appareil. C'est gratuit et ça prend dix secondes.</p>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></symbol>
+        <symbol id="i-addhome" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+      </svg>
       <div class="inst-grid">
         <article class="inst" data-dev="pc" style="--t:var(--note)">
           <span class="mine">Ton appareil</span>
@@ -158,10 +162,10 @@
           <h3>Ordinateur</h3>
           <p class="for">PC, Mac ou Linux&nbsp;: c'est le site</p>
           <ol>
-            <li>Ouvre le site dans ton navigateur.</li>
-            <li>Pour l'avoir comme une appli&nbsp;: sur Chrome ou Edge, clique sur l'icône d'installation dans la barre d'adresse.</li>
+            <li>Ouvre Planless.</li>
+            <li>Sur Chrome ou Edge, clique sur «&nbsp;Installer&nbsp;» pour l'avoir comme une appli. C'est facultatif.</li>
           </ol>
-          <a class="btn" href="#" data-lien="pc">Ouvrir le site</a>
+          <a class="btn" href="#" data-lien="pc">Ouvrir Planless</a>
         </article>
         <article class="inst" data-dev="iphone" style="--t:var(--rdv)">
           <span class="mine">Ton appareil</span>
@@ -169,10 +173,11 @@
           <h3>iPhone et iPad</h3>
           <p class="for">Avec Safari</p>
           <ol>
-            <li>Ouvre le lien dans Safari.</li>
-            <li>Touche Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;».</li>
+            <li>Ouvre Planless dans Safari.</li>
+            <li>Touche <i class="key"><svg><use href="#i-share"/></svg></i> puis <i class="key"><svg><use href="#i-addhome"/></svg></i>&nbsp;«&nbsp;Sur l'écran d'accueil&nbsp;». L'appli te montre où.</li>
           </ol>
-          <a class="btn" href="#" data-lien="iphone">Lien iPhone et iPad</a>
+          <div class="qr"><img src="img/qr-app.svg" alt="QR code vers l'appli Planless" width="104" height="104"><span>Sur ordinateur&nbsp;? Scanne avec ton téléphone.</span></div>
+          <a class="btn" href="#" data-lien="iphone">Ouvrir Planless</a>
         </article>
         <article class="inst" data-dev="android" style="--t:var(--perso)">
           <span class="mine">Ton appareil</span>
@@ -180,10 +185,11 @@
           <h3>Android</h3>
           <p class="for">Avec Chrome</p>
           <ol>
-            <li>Ouvre le lien dans Chrome.</li>
-            <li>Touche le menu ⋮, puis «&nbsp;Installer l'application&nbsp;».</li>
+            <li>Ouvre Planless dans Chrome.</li>
+            <li>Touche le bouton «&nbsp;Installer&nbsp;» qui apparaît. C'est tout.</li>
           </ol>
-          <a class="btn" href="#" data-lien="android">Lien Android</a>
+          <div class="qr"><img src="img/qr-app.svg" alt="QR code vers l'appli Planless" width="104" height="104"><span>Sur ordinateur&nbsp;? Scanne avec ton téléphone.</span></div>
+          <a class="btn" href="#" data-lien="android">Ouvrir Planless</a>
         </article>
       </div>
     </section>

@@ -157,3 +157,10 @@ h2{margin:0 0 8px;font-size:clamp(30px,3.4vw,42px);line-height:1.1;letter-spacin
 .cmp .prix{font-size:30px;line-height:1;color:var(--perso)}
 .cmp .prix.pm{color:#9c5c17}
 @media (max-width:620px){.cmp .prix{font-size:24px}}
+/* installation simplifiée */
+.inst .key{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:color-mix(in srgb,var(--t) 18%,#fff);vertical-align:-6px;margin:0 1px}
+.inst .key svg{width:16px;height:16px;fill:none;stroke:#2f7cf6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inst .qr{display:none;align-items:center;gap:14px;margin:-6px 0 18px;padding:10px;border:1px dashed var(--line);border-radius:14px}
+.inst .qr img{width:104px;height:104px;border-radius:8px;flex:none}
+.inst .qr span{font-size:14.5px;font-weight:700;color:var(--muted);line-height:1.35}
+.on-pc .inst .qr{display:flex}

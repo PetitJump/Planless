@@ -89,6 +89,8 @@
     <div class="ed-body">
       <div class="grp"><div class="g-row"><span>Thème</span><span class="seg" id="themeSeg"><button data-act="setTheme" data-v="auto">Auto</button><button data-act="setTheme" data-v="light">Clair</button><button data-act="setTheme" data-v="dark">Sombre</button></span></div>
         <div class="g-row"><span>Couverture</span><span class="covers" id="coverSeg"></span></div></div>
+      <div class="grp" id="instGrp" hidden><div class="g-row"><span>Écran d'accueil</span><span class="row"><button class="mini-btn wide" data-act="install">Installer</button></span></div>
+        <p class="hint">Ajoute Planless sur ton écran d'accueil, comme une vraie appli.</p></div>
       <div class="grp"><div class="g-row"><span>Rappels</span><span class="row"><button class="mini-btn wide" data-act="notif" id="notifBtn">Autoriser les notifications</button><button class="mini-btn wide" data-act="testrem">Tester</button></span></div>
         <p class="hint">Un rappel s'affiche avant chaque élément quand l'appli est ouverte.</p></div>
       <div class="grp" id="acct"></div>
@@ -117,6 +119,7 @@
   </div>
 </dialog>
 
+<div class="inst-bar" id="instBar" hidden></div>
 <div class="banner" id="banner" role="status" aria-live="polite"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>

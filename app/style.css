@@ -364,3 +364,14 @@ textarea.g-in{resize:vertical;min-height:90px}
 .ph-away{color:var(--muted);font-style:italic;font-size:14px}
 .wl-lead{margin:4px 4px 12px;font-size:18px;font-weight:700}
 .wl-skip{display:block;width:100%;margin:14px 0 0;padding:13px;border-radius:12px;background:var(--card);font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 1px 2px rgb(0 0 0/.04)}
+/* installation */
+.inst-bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));width:min(460px,calc(100% - 24px));transform:translate(-50%,160%);z-index:55;background:var(--card);color:var(--ink);border-radius:18px;padding:12px 12px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 40px rgb(0 0 0/.28);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.inst-bar.show{transform:translate(-50%,0)}
+.inst-bar img{width:42px;height:42px;flex:none;border-radius:10px}
+.inst-bar div{display:grid;gap:2px;font-size:14px;line-height:1.35;flex:1;min-width:0}
+.inst-bar b{font-size:15.5px}
+.inst-bar small{color:var(--muted);font-size:12.5px}
+.ib-ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--soft);vertical-align:-5px;margin:0 1px}
+.ib-ic svg{width:16px;height:16px;fill:none;stroke:#2f7cf6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib-go{flex:none;padding:9px 14px;border-radius:11px;background:#5a3a63;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.ib-x{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);font-size:19px;line-height:1;color:var(--muted);cursor:pointer;align-self:flex-start}
