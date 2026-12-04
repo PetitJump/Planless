@@ -5,5 +5,5 @@ window.LIENS = {
   pc: '#',       // le site, version ordinateur
   iphone: '#',   // iPhone et iPad
   android: '#',  // Android
-  code: '#',     // dépôt du code source (GitHub par exemple)
+  code: 'https://github.com/PetitJump/planless', // dépôt du code source
 };
