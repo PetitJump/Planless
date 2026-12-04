@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planless, l'agenda carnet gratuit</title>
+<meta name="description" content="Jour, semaine, mois, année, tâches, rappels et notes dans un agenda façon carnet. Gratuit, open source, sans compte, sur ordinateur, iPhone, iPad et Android.">
+<meta name="theme-color" content="#5a3a63">
+<meta property="og:title" content="Planless, l'agenda carnet gratuit">
+<meta property="og:description" content="Ton agenda papier, sur tous tes écrans. Gratuit, open source, sans compte, sans pub.">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=4">
+<script src="liens.js?v=4"></script>
+<script src="site.js?v=4" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pc" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19.5h20"/></symbol>
+  <symbol id="i-ios" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="16.5" rx="2.2"/><rect x="13" y="8.5" width="8.5" height="13" rx="2" fill="var(--card)"/><path d="M16.3 19h2"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10 5.5h4M12 18.5h.01"/></symbol>
+  <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+</svg>
+
+<div class="book">
+  <main class="paper">
+    <header class="top" id="haut">
+      <a class="brand" href="#haut"><img src="img/logo.svg" alt="" width="42" height="42"><b>Planless</b></a>
+      <a class="top-cta" href="#installer">Installer</a>
+    </header>
+
+    <section class="hero" data-tab="haut">
+      <div class="hero-txt">
+        <p class="kicker">Gratuit et open source</p>
+        <h1>Ton agenda <mark>papier</mark>, sur tous tes écrans.</h1>
+        <p class="lead">Jour, semaine, mois, année, tâches, rappels et notes, dans un agenda façon carnet. Gratuit, sans compte, sans pub, et ça marche même hors ligne.</p>
+        <div class="ctas">
+          <a class="btn" href="#installer">Installer Planless</a>
+          <button class="btn ghost" type="button" data-demo><svg width="18" height="18"><use href="#i-play"/></svg>Voir la démo <small>1 min</small></button>
+        </div>
+        <ul class="devs" aria-label="Appareils compatibles">
+          <li><svg><use href="#i-pc"/></svg>Ordinateur</li>
+          <li><svg><use href="#i-ios"/></svg>iPhone et iPad</li>
+          <li><svg><use href="#i-android"/></svg>Android</li>
+          <li class="oss-li"><svg><use href="#i-code"/></svg>Code ouvert à tous</li>
+        </ul>
+      </div>
+      <div class="hero-vis">
+        <div class="ipad"><img src="img/semaine.webp" alt="Planless sur iPad, vue Semaine en double page" width="1180" height="820"></div>
+        <div class="iphone"><img src="img/tel-jour.webp" alt="Planless sur iPhone, vue Jour" width="660" height="1428"></div>
+      </div>
+    </section>
+
+    <section class="sec" id="bref">
+      <h2><mark style="--m:var(--perso)">En bref</mark></h2>
+      <div class="cards">
+        <article class="card">
+          <svg class="oss-img" viewBox="0 0 1180 820" role="img" aria-label="Page de carnet : lire, modifier, héberger et partager le code, tampon licence MIT">
+    <rect width="1180" height="820" fill="#5a3a63"/>
+  <rect x="12" y="12" width="1156" height="796" rx="22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-dasharray="14 10"/>
+    <rect x="70" y="60" width="1000" height="700" rx="26" fill="#fffefb"/>
+  <g stroke="#ece7dc" stroke-width="3">
+    <path d="M70 180h1000M70 260h1000M70 340h1000M70 420h1000M70 500h1000M70 580h1000M70 660h1000"/>
+  </g>
+    <rect x="1060" y="110" width="58" height="130" rx="14" fill="#efd79a"/>
+  <rect x="1060" y="250" width="58" height="130" rx="14" fill="#b4d1b6"/>
+  <rect x="1060" y="390" width="58" height="130" rx="14" fill="#adc2db"/>
+  <rect x="1060" y="530" width="58" height="130" rx="14" fill="#e4b5cd"/>
+    <path d="M136 140h440" stroke="#b4d1b6" stroke-width="22" stroke-linecap="round" opacity=".8"/>
+  <text x="140" y="155" font-family="Comic Neue, Comic Sans MS, sans-serif" font-weight="700" font-size="64" fill="#26252c">Le code est à toi</text>
+    <g font-family="Comic Neue, Comic Sans MS, sans-serif" font-size="46" fill="#26252c">
+    <rect x="140" y="212" width="40" height="40" rx="8" fill="#dbe9dc" stroke="#5f9c63" stroke-width="4"/>
+    <path d="M149 232l9 9 16-18" stroke="#3d7a42" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="205" y="246">Lire le code</text>
+    <rect x="140" y="292" width="40" height="40" rx="8" fill="#dbe9dc" stroke="#5f9c63" stroke-width="4"/>
+    <path d="M149 312l9 9 16-18" stroke="#3d7a42" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="205" y="326">Le modifier</text>
+    <rect x="140" y="372" width="40" height="40" rx="8" fill="#dbe9dc" stroke="#5f9c63" stroke-width="4"/>
+    <path d="M149 392l9 9 16-18" stroke="#3d7a42" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="205" y="406">L'héberger chez soi</text>
+    <rect x="140" y="452" width="40" height="40" rx="8" fill="#dbe9dc" stroke="#5f9c63" stroke-width="4"/>
+    <path d="M149 472l9 9 16-18" stroke="#3d7a42" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="205" y="486">Le partager</text>
+  </g>
+    <g transform="translate(830 560) rotate(-12)">
+    <circle r="150" fill="none" stroke="#e0563b" stroke-width="10"/>
+    <circle r="124" fill="none" stroke="#e0563b" stroke-width="4"/>
+    <text y="-30" text-anchor="middle" font-family="Comic Neue, Comic Sans MS, sans-serif" font-weight="700" font-size="40" fill="#e0563b">LICENCE</text>
+    <text y="48" text-anchor="middle" font-family="Comic Neue, Comic Sans MS, sans-serif" font-weight="700" font-size="92" fill="#e0563b">MIT</text>
+  </g>
+    <g transform="translate(740 150) rotate(5)">
+    <rect width="230" height="200" rx="10" fill="#f6dc8c"/>
+    <path d="M78 70l-38 34 38 34M152 70l38 34-38 34M128 58l-26 92" stroke="#26252c" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
+          <h3>Open source</h3>
+          <p>Tout le code est public, sous licence MIT. Tu peux le lire, vérifier ce que fait l'appli, l'améliorer ou l'héberger toi-même.</p>
+        </article>
+        <article class="card">
+          <img src="img/jour.webp" alt="Vue Jour sur une double page" width="1180" height="820" loading="lazy">
+          <h3>Jour, semaine, mois, année</h3>
+          <p>Une double page comme un vrai agenda, avec les mois en onglets sur le côté.</p>
+        </article>
+        <article class="card">
+          <img src="img/taches.webp" alt="Tableau de bord des tâches et liste du jour" width="1180" height="820" loading="lazy">
+          <h3>Tâches et rappels</h3>
+          <p>Listes, priorités, sous-tâches et une alerte avant l'heure. Ce que tu coches reste barré à sa place.</p>
+        </article>
+        <article class="card">
+          <img src="img/notes-sombre.webp" alt="Notes en thème sombre avec une couverture verte" width="1180" height="820" loading="lazy">
+          <h3>Notes, clair ou sombre</h3>
+          <p>Des notes rangées par catégorie, avec photo. Thème sombre et couverture au choix.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" id="comparer">
+      <h2><mark style="--m:var(--rdv)">Planless</mark> ou Planmore&nbsp;?</h2>
+      <p class="sub">Même idée d'agenda papier. Planless est gratuit en entier, open source, et marche aussi sur ordinateur et Android.</p>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <thead><tr><td></td><th scope="col" class="pl"><img src="img/logo.svg" alt="" width="26" height="26">Planless</th><th scope="col">Planmore</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Prix</th><td class="pl"><b>Gratuit, tout inclus</b></td><td>Gratuit, puis Premium payant</td></tr>
+            <tr><th scope="row">Open source</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Licence MIT</td><td><span class="n"><svg><use href="#i-no"/></svg></span>Non</td></tr>
+            <tr><th scope="row">Sur ordinateur</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Dans le navigateur</td><td><span class="n"><svg><use href="#i-no"/></svg></span>Non</td></tr>
+            <tr><th scope="row">Android</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td><td><span class="n"><svg><use href="#i-no"/></svg></span>Non</td></tr>
+            <tr><th scope="row">iPhone et iPad</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td><td><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td></tr>
+            <tr><th scope="row">Jour, semaine, mois, année</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td><td><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td></tr>
+            <tr><th scope="row">Tâches qui se répètent, sous-tâches</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Gratuit</td><td><span class="pill prem">Premium</span></td></tr>
+            <tr><th scope="row">Listes de tâches illimitées</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Gratuit</td><td><span class="pill prem">Premium</span></td></tr>
+            <tr><th scope="row">Notes avec photo</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td><td><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td></tr>
+            <tr><th scope="row">Synchro entre appareils</th><td class="pl"><span class="pill soon">Prévue</span></td><td><span class="y"><svg><use href="#i-yes"/></svg></span>iCloud</td></tr>
+            <tr><th scope="row">Widgets</th><td class="pl"><span class="n"><svg><use href="#i-no"/></svg></span>Non</td><td><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">Infos Planmore relevées sur sa fiche App Store le 3 décembre 2026&nbsp;: appli gratuite avec achats intégrés, Premium en abonnement ou en achat à vie, pour iPhone et iPad. Planmore est une marque de ses propriétaires, Planless n'y est pas lié.</p>
+    </section>
+
+    <section class="sec" id="installer">
+      <h2>Installer <mark style="--m:var(--sport)">Planless</mark></h2>
+      <p class="sub">Choisis ton appareil. C'est gratuit et ça prend dix secondes.</p>
+      <div class="inst-grid">
+        <article class="inst" data-dev="pc" style="--t:var(--note)">
+          <span class="mine">Ton appareil</span>
+          <div class="ico"><svg><use href="#i-pc"/></svg></div>
+          <h3>Ordinateur</h3>
+          <p class="for">PC, Mac ou Linux&nbsp;: c'est le site</p>
+          <ol>
+            <li>Ouvre le site dans ton navigateur.</li>
+            <li>Pour l'avoir comme une appli&nbsp;: sur Chrome ou Edge, clique sur l'icône d'installation dans la barre d'adresse.</li>
+          </ol>
+          <a class="btn" href="#" data-lien="pc">Ouvrir le site</a>
+        </article>
+        <article class="inst" data-dev="iphone" style="--t:var(--rdv)">
+          <span class="mine">Ton appareil</span>
+          <div class="ico"><svg><use href="#i-ios"/></svg></div>
+          <h3>iPhone et iPad</h3>
+          <p class="for">Avec Safari</p>
+          <ol>
+            <li>Ouvre le lien dans Safari.</li>
+            <li>Touche Partager, puis «&nbsp;Sur l'écran d'accueil&nbsp;».</li>
+          </ol>
+          <a class="btn" href="#" data-lien="iphone">Lien iPhone et iPad</a>
+        </article>
+        <article class="inst" data-dev="android" style="--t:var(--perso)">
+          <span class="mine">Ton appareil</span>
+          <div class="ico"><svg><use href="#i-android"/></svg></div>
+          <h3>Android</h3>
+          <p class="for">Avec Chrome</p>
+          <ol>
+            <li>Ouvre le lien dans Chrome.</li>
+            <li>Touche le menu ⋮, puis «&nbsp;Installer l'application&nbsp;».</li>
+          </ol>
+          <a class="btn" href="#" data-lien="android">Lien Android</a>
+        </article>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <img src="img/logo.svg" alt="" width="30" height="30">
+      <p><b>Planless</b>, l'agenda carnet gratuit et open source (licence MIT). Sans compte, sans pub, tes données restent sur ton appareil.</p>
+      <a class="code-link" href="#" data-lien="code"><svg><use href="#i-code"/></svg>Voir le code</a>
+    </footer>
+  </main>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#haut" style="--t:var(--note)"><span>Planless</span></a>
+    <a href="#bref" style="--t:var(--perso)"><span>En bref</span></a>
+    <a href="#comparer" style="--t:var(--rdv)"><span>Comparer</span></a>
+    <a href="#installer" style="--t:var(--sport)"><span>Installer</span></a>
+  </nav>
+</div>
+
+<dialog id="demo" aria-label="Démo de Planless en 1 minute">
+  <button class="x" type="button" aria-label="Fermer" data-close><svg width="20" height="20"><use href="#i-no"/></svg></button>
+  <video controls playsinline preload="none" poster="img/demo-poster.webp"><source src="media/demo-1min.mp4" type="video/mp4"></video>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

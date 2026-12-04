@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planless</title>
+<meta name="description" content="Agenda façon carnet : jour, semaine, mois, année, tâches et notes. Gratuit, sans compte, hors ligne.">
+<meta name="theme-color" content="#2b2a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Planless">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="book" id="book">
+  <nav class="ltabs" id="ltabs" aria-label="Mois"></nav>
+  <main class="spread" id="spread" tabindex="-1"></main>
+  <nav class="rtabs" aria-label="Vues">
+    <div class="vt" id="vtabs"></div>
+    <div class="tools">
+      <button class="tool tabc" style="--t:var(--teal)" data-act="settings" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+      <button class="tool tabc" style="--t:var(--note)" data-act="today" aria-label="Aujourd'hui" title="Aujourd'hui (T)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b id="todayNum"></b></button>
+      <button class="tool tabc" style="--t:var(--rdv)" data-act="search" aria-label="Rechercher" title="Rechercher (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <button class="tool tabc" style="--t:var(--violet)" data-act="new" aria-label="Ajouter" title="Ajouter (N)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+  </nav>
+</div>
+
+<!-- éditeur -->
+<dialog id="ed" aria-labelledby="edTitle">
+  <form id="edf" method="dialog" autocomplete="off">
+    <div class="ed-bar"><button type="button" class="xbtn" data-act="edclose" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="edTitle">Nouvelle tâche</b><button class="save" type="submit">Enregistrer</button></div>
+    <div class="ed-body">
+      <div class="seg f-type" id="edType" role="group" aria-label="Type"><button type="button" data-type="event">Événement</button><button type="button" data-type="task">Tâche</button><button type="button" data-type="note">Note</button></div>
+      <div class="grp">
+        <input class="g-in title-in" name="title" placeholder="Titre" maxlength="200" required>
+        <input class="g-in f-url" name="url" type="url" placeholder="URL" maxlength="500">
+      </div>
+      <div class="grp f-when">
+        <label class="g-row"><span>Date</span><input type="date" name="date"></label>
+        <label class="g-row f-allday"><span>Toute la journée</span><input type="checkbox" name="allDay" class="switch"></label>
+        <label class="g-row f-time"><span id="lblStart">Début</span><input type="time" name="start"></label>
+        <label class="g-row f-time f-end"><span>Fin</span><input type="time" name="end"></label>
+      </div>
+      <div class="grp f-when">
+        <label class="g-row"><span>Alerte</span><select name="remind"></select></label>
+        <label class="g-row"><span>Répéter</span><select name="repeat"></select></label>
+        <label class="g-row f-until"><span>Jusqu'au</span><input type="date" name="until"></label>
+      </div>
+      <div class="grp f-sub">
+        <div class="g-row"><span>Sous-tâches</span><small id="subCount">0</small></div>
+        <div id="subList"></div>
+        <div class="g-row sub-add"><input id="subNew" placeholder="Ajouter une sous-tâche" maxlength="200"><button type="button" class="mini-btn" data-act="subadd" aria-label="Ajouter la sous-tâche">+</button></div>
+      </div>
+      <div class="grp">
+        <div class="g-row"><span>Pièce jointe</span><span class="att"><img id="phPrev" alt="" hidden><label class="mini-btn wide"><input type="file" id="phFile" accept="image/*" hidden><span id="phBtn">Ajouter une photo</span></label><button type="button" class="mini-btn wide danger" id="phDel" data-act="phdel" hidden>Retirer</button></span></div>
+      </div>
+      <div class="grp">
+        <div class="g-row f-prio"><span>Priorité</span><span class="prio" id="prio" role="group" aria-label="Priorité"><button type="button" data-p="0">–</button><button type="button" data-p="1">!</button><button type="button" data-p="2">!!</button><button type="button" data-p="3">!!!</button></span></div>
+        <label class="g-row f-list"><span>Liste</span><input name="list" list="listNames" maxlength="40" placeholder="Choisir ou écrire"><datalist id="listNames"></datalist></label>
+        <label class="g-row f-cat"><span>Catégorie</span><select name="category"></select></label>
+        <div class="g-row"><span>Couleur</span><span class="colors" id="edColors"></span></div>
+      </div>
+      <div class="grp"><textarea class="g-in" name="notes" rows="4" maxlength="20000" placeholder="Notes"></textarea></div>
+      <button type="button" class="del-btn" id="edDel" data-act="eddelete">Supprimer</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- recherche -->
+<dialog id="searchDlg" aria-label="Rechercher">
+  <div class="sbox">
+    <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="sq" placeholder="Rechercher un événement, une tâche, une note" aria-label="Rechercher"><button class="link" data-act="searchclose">Fermer</button></div>
+    <div id="sres" class="sres"></div>
+  </div>
+</dialog>
+
+<!-- réglages -->
+<dialog id="settings" aria-label="Réglages">
+  <div class="set">
+    <div class="ed-bar"><span></span><b>Réglages</b><button class="save" data-act="setclose">Fermer</button></div>
+    <div class="ed-body">
+      <div class="grp"><div class="g-row"><span>Thème</span><span class="seg" id="themeSeg"><button data-act="setTheme" data-v="auto">Auto</button><button data-act="setTheme" data-v="light">Clair</button><button data-act="setTheme" data-v="dark">Sombre</button></span></div>
+        <div class="g-row"><span>Couverture</span><span class="covers" id="coverSeg"></span></div></div>
+      <div class="grp"><div class="g-row"><span>Rappels</span><span class="row"><button class="mini-btn wide" data-act="notif" id="notifBtn">Autoriser les notifications</button><button class="mini-btn wide" data-act="testrem">Tester</button></span></div>
+        <p class="hint">Un rappel s'affiche avant chaque élément quand l'appli est ouverte.</p></div>
+      <div class="grp"><div class="g-row"><span>Sauvegarde</span><span class="row"><button class="mini-btn wide" data-act="export">Exporter</button><label class="mini-btn wide">Importer<input type="file" id="importFile" accept="application/json,.json" hidden></label></span></div>
+        <p class="hint">Tes données restent sur cet appareil. Exporte-les de temps en temps.</p></div>
+      <div class="grp"><div class="g-row"><span>Démo</span><span class="row"><button class="mini-btn wide" data-act="demo">Recharger</button><button class="mini-btn wide danger" data-act="wipe">Tout effacer</button></span></div></div>
+      <p class="hint center">Planless · gratuit, sans compte, sans pub · <span id="stats"></span></p>
+    </div>
+  </div>
+</dialog>
+
+<div class="banner" id="banner" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
