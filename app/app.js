@@ -946,24 +946,33 @@ const Install = {
   evt: null,
   standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
   ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
-  can() { return !this.standalone && (!!this.evt || this.ios); },
+  android: /Android/.test(navigator.userAgent),
+  waited: 0,
+  can() { return !this.standalone && (!!this.evt || this.ios || this.android); },
   sync() { $('#instGrp').hidden = !this.can(); },
   offer() { // proposé une fois, sans gêner l'accueil
     Install.sync();
     if (!Install.can() || prefs.instHidden || $('#welcome').open) return;
+    // Android : Chrome peut proposer son bouton un peu plus tard ; sinon on montre le menu
+    if (Install.android && !Install.evt) {
+      if (!Install.waited) { Install.waited = Date.now() + 5000; setTimeout(Install.offer, 5000); return; }
+      if (Date.now() < Install.waited - 50) return;
+    }
     Install.show();
   },
   show() {
     const b = $('#instBar');
     b.innerHTML = this.evt
       ? `<img src="icons/icon.svg" alt=""><div><b>Installe Planless</b><span>Sur ton écran d'accueil, comme une vraie appli.</span></div><button class="ib-go" data-act="install">Installer</button><button class="ib-x" data-act="instClose" aria-label="Fermer">×</button>`
+      : this.android
+      ? `<img src="icons/icon.svg" alt=""><div><b>Installe Planless</b><span>Dans Chrome, touche le menu <i class="ib-ic ib-dots">⋮</i> en haut à droite, puis «&nbsp;Installer l'application&nbsp;» ou «&nbsp;Ajouter à l'écran d'accueil&nbsp;».</span></div><button class="ib-x" data-act="instClose" aria-label="Fermer">×</button>`
       : `<img src="icons/icon.svg" alt=""><div><b>Ajoute Planless à ton écran d'accueil</b><span>Dans Safari, touche <i class="ib-ic">${SHARE}</i> Partager, puis <i class="ib-ic">${ADDHOME}</i> « Sur l'écran d'accueil ».</span><small>Pas d'icône Partager en bas&nbsp;? Elle est dans le menu ⋯</small></div><button class="ib-x" data-act="instClose" aria-label="Fermer">×</button>`;
     b.hidden = false; requestAnimationFrame(() => b.classList.add('show'));
   },
   hide(forever) { const b = $('#instBar'); b.classList.remove('show'); setTimeout(() => (b.hidden = true), 300); if (forever) { prefs.instHidden = true; savePrefs(); } },
   async run() {
     if (this.evt) { const e = this.evt; this.evt = null; e.prompt(); const r = await e.userChoice.catch(() => null); this.hide(r?.outcome === 'accepted'); this.sync(); }
-    else if (this.ios) this.show();
+    else if (this.ios || this.android) this.show();
   },
 };
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); Install.evt = e; Install.offer(); });

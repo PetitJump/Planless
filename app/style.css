@@ -375,3 +375,4 @@ textarea.g-in{resize:vertical;min-height:90px}
 .ib-ic svg{width:16px;height:16px;fill:none;stroke:#2f7cf6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ib-go{flex:none;padding:9px 14px;border-radius:11px;background:#5a3a63;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
 .ib-x{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);font-size:19px;line-height:1;color:var(--muted);cursor:pointer;align-self:flex-start}
+.ib-dots{font-style:normal;font-weight:900;font-size:17px;color:#2f7cf6}
