@@ -12,9 +12,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=6">
-<script src="liens.js?v=6"></script>
-<script src="site.js?v=6" defer></script>
+<link rel="stylesheet" href="site.css?v=7">
+<script src="liens.js?v=7"></script>
+<script src="site.js?v=7" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -24,7 +24,6 @@
   <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-no" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
 </svg>
 
 <div class="book">
@@ -41,7 +40,7 @@
         <p class="lead">Jour, semaine, mois, année, tâches, rappels et notes, dans un agenda façon carnet. Gratuit, sans compte, sans pub, et ça marche même hors ligne.</p>
         <div class="ctas">
           <a class="btn" href="#installer">Installer Planless</a>
-          <button class="btn ghost" type="button" data-demo><svg width="18" height="18"><use href="#i-play"/></svg>Voir la démo <small>1 min</small></button>
+          <a class="btn ghost" href="#comparer">Comparer avec Planmore</a>
         </div>
         <ul class="devs" aria-label="Appareils compatibles">
           <li><svg><use href="#i-pc"/></svg>Ordinateur</li>
@@ -121,7 +120,7 @@
 
     <section class="sec" id="comparer">
       <h2><mark style="--m:var(--rdv)">Planless</mark> ou Planmore&nbsp;?</h2>
-      <p class="sub">Même idée d'agenda papier. Planless est gratuit en entier, open source, et marche aussi sur ordinateur et Android.</p>
+      <p class="sub">Même idée d'agenda papier. Planless est gratuit en entier, open source, ne te piste pas, et marche aussi sur ordinateur et Android.</p>
       <div class="cmp-wrap">
         <table class="cmp">
           <thead><tr><td></td><th scope="col" class="pl"><img src="img/logo.svg" alt="" width="26" height="26">Planless</th><th scope="col">Planmore</th></tr></thead>
@@ -135,12 +134,18 @@
             <tr><th scope="row">Tâches qui se répètent, sous-tâches</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Gratuit</td><td><span class="pill prem">Premium</span></td></tr>
             <tr><th scope="row">Listes de tâches illimitées</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Gratuit</td><td><span class="pill prem">Premium</span></td></tr>
             <tr><th scope="row">Notes avec photo</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td><td><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td></tr>
+            <tr><th scope="row">Export de tes données</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Gratuit</td><td><span class="pill prem">Premium</span></td></tr>
+            <tr><th scope="row">Couleurs et thèmes</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Tout est gratuit</td><td>Plus de choix en <span class="pill prem">Premium</span></td></tr>
+            <tr><th scope="row">Pistage publicitaire</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Aucun</td><td><span class="n"><svg><use href="#i-no"/></svg></span>Identifiants pouvant servir à te suivre</td></tr>
+            <tr><th scope="row">Données collectées</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Aucune, tout reste chez toi</td><td><span class="n"><svg><use href="#i-no"/></svg></span>Identifiants, usage, diagnostic</td></tr>
+            <tr><th scope="row">Taille</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Environ 120 Ko</td><td>25,5 Mo</td></tr>
+            <tr><th scope="row">Sans rien installer</th><td class="pl"><span class="y"><svg><use href="#i-yes"/></svg></span>Marche direct dans le navigateur</td><td><span class="n"><svg><use href="#i-no"/></svg></span>App Store obligatoire</td></tr>
             <tr><th scope="row">Synchro entre appareils</th><td class="pl"><span class="pill soon">Prévue</span></td><td><span class="y"><svg><use href="#i-yes"/></svg></span>iCloud</td></tr>
             <tr><th scope="row">Widgets</th><td class="pl"><span class="n"><svg><use href="#i-no"/></svg></span>Non</td><td><span class="y"><svg><use href="#i-yes"/></svg></span>Oui</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="src">Infos Planmore relevées sur sa fiche App Store le 3 décembre 2026&nbsp;: appli gratuite avec achats intégrés, Premium en abonnement ou en achat à vie, pour iPhone et iPad. Planmore est une marque de ses propriétaires, Planless n'y est pas lié.</p>
+      <p class="src">Infos Planmore relevées sur sa fiche App Store le 3 décembre 2026&nbsp;: appli gratuite avec achats intégrés, Premium en abonnement ou en achat à vie, pour iPhone et iPad, 25,5 Mo. Pistage et données collectées&nbsp;: section «&nbsp;Confidentialité de l'app&nbsp;» de la même fiche. Planmore est une marque de ses propriétaires, Planless n'y est pas lié.</p>
     </section>
 
     <section class="sec" id="installer">
@@ -198,10 +203,6 @@
   </nav>
 </div>
 
-<dialog id="demo" aria-label="Démo de Planless en 1 minute">
-  <button class="x" type="button" aria-label="Fermer" data-close><svg width="20" height="20"><use href="#i-no"/></svg></button>
-  <video controls playsinline preload="none" poster="img/demo-poster.webp"><source src="media/demo-1min.mp4" type="video/mp4"></video>
-</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

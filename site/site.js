@@ -1,4 +1,4 @@
-// Landing page Planless : liens d'installation, appareil du visiteur, onglets, démo.
+// Landing page Planless : liens d'installation, appareil du visiteur, onglets.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -35,11 +35,3 @@ function markTab() {
 addEventListener('scroll', markTab, { passive: true });
 addEventListener('resize', markTab);
 markTab();
-
-
-// démo d'une minute
-const dlg = $('#demo'), vid = $('video', dlg);
-for (const b of $$('[data-demo]')) b.addEventListener('click', () => { dlg.showModal(); vid.play().catch(() => {}); });
-$('[data-close]', dlg).addEventListener('click', () => dlg.close());
-dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-dlg.addEventListener('close', () => vid.pause());
