@@ -152,3 +152,10 @@ h2{margin:0 0 8px;font-size:clamp(30px,3.4vw,42px);line-height:1.1;letter-spacin
 .foot p{flex:1;min-width:16em}
 .code-link{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 2px var(--line)}
 .code-link svg{width:18px;height:18px;color:var(--perso)}
+
+/* ---------- prix ---------- */
+.cmp .prix{font-size:30px;line-height:1;color:var(--perso)}
+.tarifs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;max-width:260px}
+.tarifs li{display:flex;justify-content:space-between;gap:12px;padding:4px 10px;border-radius:8px;background:color-mix(in srgb,var(--cours) 10%,#fff);font-size:15px}
+.tarifs b{color:#9c5c17;white-space:nowrap}
+@media (max-width:620px){.tarifs li{flex-direction:column;gap:0;font-size:13.5px;padding:4px 7px}.cmp .prix{font-size:24px}}
