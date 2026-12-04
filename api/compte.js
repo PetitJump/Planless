@@ -1,0 +1,48 @@
+'use strict';
+/* POST /api/compte { action, user, pass, newPass }
+   action : register (créer), login (se connecter), password (changer), logout (se déconnecter) */
+const L = require('./_lib');
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return L.send(res, 405, { error: 'Méthode non autorisée' });
+  const b = L.bodyOf(req);
+  try {
+    if (b.action === 'register' || b.action === 'login') {
+      const u = L.userKey(b.user);
+      if (!u) return L.send(res, 400, { error: 'Pseudo : 3 à 20 lettres ou chiffres' });
+      if (!L.passOk(b.pass)) return L.send(res, 400, { error: 'Mot de passe : 5 caractères minimum' });
+      if (await L.limited('ip:' + L.ipOf(req), 30)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });
+
+      if (b.action === 'register') {
+        const rec = { name: u.name, ...L.hashPass(b.pass), created: Date.now(), mustChange: false };
+        const ok = await L.redis('SET', L.K.user(u.key), JSON.stringify(rec), 'NX');
+        if (!ok) return L.send(res, 409, { error: 'Ce pseudo est déjà pris' });
+        return L.send(res, 200, { token: await L.newToken(u.key), name: rec.name, mustChange: false });
+      }
+      if (await L.limited('u:' + u.key, 10)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });
+      const rec = await L.getJson(L.K.user(u.key));
+      if (!rec || !L.checkPass(b.pass, rec)) return L.send(res, 401, { error: 'Pseudo ou mot de passe incorrect' });
+      return L.send(res, 200, { token: await L.newToken(u.key), name: rec.name, mustChange: !!rec.mustChange });
+    }
+
+    const a = await L.auth(req);
+    if (!a) return L.send(res, 401, { error: 'Session expirée, reconnecte-toi' });
+
+    if (b.action === 'password') {
+      if (await L.limited('u:' + a.key, 10)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });
+      if (!L.checkPass(String(b.pass || ''), a.rec)) return L.send(res, 401, { error: 'Mot de passe actuel incorrect', keep: true });
+      if (!L.passOk(b.newPass)) return L.send(res, 400, { error: 'Nouveau mot de passe : 5 caractères minimum' });
+      const rec = { ...a.rec, ...L.hashPass(b.newPass), mustChange: false };
+      await L.redis('SET', L.K.user(a.key), JSON.stringify(rec));
+      return L.send(res, 200, { ok: true });
+    }
+    if (b.action === 'logout') {
+      await L.redis('DEL', L.K.tok(a.h));
+      await L.redis('SREM', L.K.toks(a.key), a.h);
+      return L.send(res, 200, { ok: true });
+    }
+    return L.send(res, 400, { error: 'Action inconnue' });
+  } catch (e) {
+    return L.send(res, 500, { error: 'Serveur indisponible' });
+  }
+};

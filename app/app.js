@@ -1,7 +1,8 @@
 'use strict';
-/* Planless : agenda ouvert en double page. Données dans localStorage, aucune connexion requise. */
+/* Planless : agenda ouvert en double page. Données sur l'appareil (localStorage + IndexedDB), marche hors ligne.
+   Compte facultatif : sert seulement à sauvegarder en ligne et à retrouver ses données sur ses autres appareils. */
 
-const KEY = 'planless.v1', PKEY = 'planless.prefs.v1';
+const KEY = 'planless.v1', PKEY = 'planless.prefs.v1', AKEY = 'planless.compte.v1';
 const COLORS = { rdv: 'Bleu', perso: 'Vert', cours: 'Orange', sport: 'Rose', note: 'Jaune', violet: 'Violet', teal: 'Canard' };
 const TYPES = ['event', 'task', 'note'];
 const REPS = { none: 'Jamais', daily: 'Chaque jour', weekdays: 'En semaine', weekly: 'Chaque semaine', monthly: 'Chaque mois', yearly: 'Chaque année' };
@@ -111,7 +112,7 @@ function clean(x) {
     done: !!x.done, doneAt: Number(x.doneAt) || 0, doneOn: Array.isArray(x.doneOn) ? x.doneOn.filter(isYmd) : [],
     priority: [0, 1, 2, 3].includes(Number(x.priority)) ? Number(x.priority) : 0,
     subtasks: Array.isArray(x.subtasks) ? x.subtasks.filter(s => s && typeof s.t === 'string').slice(0, 50).map(s => ({ t: s.t.slice(0, 200), done: !!s.done })) : [],
-    week: isYmd(x.week) ? x.week : '', list: str(x.list, 40).trim(), category: CATS[x.category] ? x.category : '', photo,
+    week: isYmd(x.week) ? x.week : '', list: str(x.list, 40).trim(), category: CATS[x.category] ? x.category : '', photo, ph: !!x.ph,
     createdAt: Number(x.createdAt) || Date.now(), updatedAt: Number(x.updatedAt) || Date.now(),
   };
 }
@@ -175,17 +176,168 @@ function seed() {
   return out;
 }
 
-function loadDb() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && Array.isArray(d.items)) return { items: d.items.map(clean).filter(Boolean), fired: d.fired && typeof d.fired === 'object' ? d.fired : {} }; } catch {}
+function fromRaw(d) {
+  if (d && Array.isArray(d.items)) return {
+    items: d.items.map(clean).filter(Boolean), fired: d.fired && typeof d.fired === 'object' ? d.fired : {}, t: +d.t || 0,
+    del: d.del && typeof d.del === 'object' ? d.del : {}, demo: Array.isArray(d.demo) ? d.demo : [], seedAt: +d.seedAt || 0,
+  };
   return null;
 }
-let db = loadDb() || { items: seed(), fired: {} };
+function loadDb() { try { return fromRaw(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } }
+/* base neuve avec la démo ; les exemples ne partent jamais sur le compte tant qu'on n'y touche pas */
+function demoDb(t = 0) { const items = seed(); return { items, fired: {}, t, del: {}, demo: items.map(i => i.id), seedAt: Date.now() }; }
+let db = loadDb() || demoDb();
+/* retient les suppressions pour les transmettre aux autres appareils */
+function forget(ids) { const now = Date.now(); for (const id of ids) db.del[id] = now; }
 let prefs = (() => { const def = { theme: 'auto', page: 'day', cover: 'plum', lists: [] }; try { return { ...def, ...JSON.parse(localStorage.getItem(PKEY) || '{}') }; } catch { return def; } })();
 if (!Array.isArray(prefs.lists)) prefs.lists = [];
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { toast('Stockage plein : retire des photos ou exporte tes données'); } }
-function savePrefs() { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} }
-save();
+/* Double enregistrement : localStorage (immédiat) et IndexedDB (plus de place, plus solide).
+   Au démarrage, la copie la plus récente gagne : si l'une des deux est perdue ou pleine, l'autre prend le relais. */
+const IDB = { db: null, ready: false, pending: false };
+function idbOpen() {
+  return new Promise(res => {
+    try { const r = indexedDB.open('planless', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch { res(null); }
+  });
+}
+function idbGet(k) { return new Promise(res => { try { const q = IDB.db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch { res(null); } }); }
+function idbPut(k, v) { return new Promise(res => { try { const tx = IDB.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } catch { res(false); } }); }
+async function idbWrite() {
+  if (!IDB.ready) { IDB.pending = true; return true; }
+  if (!IDB.db) return false;
+  return (await idbPut('db', JSON.stringify(db))) && (await idbPut('prefs', JSON.stringify(prefs)));
+}
+function save(fromSync) {
+  db.t = Date.now();
+  if (!fromSync) Sync.soon();
+  let ok = true;
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { ok = false; }
+  idbWrite().then(ok2 => { if (!ok && !ok2) toast('Stockage plein : retire des photos ou exporte tes données'); });
+}
+function savePrefs() { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} if (IDB.ready) idbWrite(); }
 navigator.storage?.persist?.().catch(() => {});
+(async () => {
+  IDB.db = await idbOpen();
+  if (IDB.db) {
+    let back = null, bp = null;
+    try { back = fromRaw(JSON.parse(await idbGet('db'))); bp = JSON.parse(await idbGet('prefs')); } catch {}
+    if (back && back.t > db.t) {
+      db = back;
+      if (bp && typeof bp === 'object') { prefs = { ...prefs, ...bp }; if (!Array.isArray(prefs.lists)) prefs.lists = []; try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch {} }
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+      applyTheme(); render();
+    }
+  }
+  IDB.ready = true;
+  if (IDB.pending || db.t) idbWrite();
+})();
+/* ---------- compte et sauvegarde en ligne ----------
+   Facultatif. L'appli marche toujours hors ligne : chaque modification est enregistrée ici d'abord,
+   puis envoyée quand la connexion est là. On envoie tout (sans les photos), le serveur fusionne
+   élément par élément et renvoie le résultat ; si un envoi rate, le suivant rattrape. */
+const Sync = {
+  acc: (() => { try { const a = JSON.parse(localStorage.getItem(AKEY)); return a && a.token ? a : null; } catch { return null; } })(),
+  busy: false, again: false, timer: 0, err: '', pass: false,
+  store() { try { this.acc ? localStorage.setItem(AKEY, JSON.stringify(this.acc)) : localStorage.removeItem(AKEY); } catch {} },
+  async api(path, body, token = this.acc?.token) {
+    const r = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok) { const e = new Error(j.error || 'Serveur injoignable'); e.status = r.status; e.keep = j.keep; throw e; }
+    return j;
+  },
+  soon() { if (!this.acc) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.now(), 1500); },
+  payload() {
+    const demo = new Set(db.demo);
+    const items = db.items.filter(i => !(demo.has(i.id) && i.updatedAt <= db.seedAt)).map(({ photo, ...i }) => ({ ...i, ph: !!photo || i.ph }));
+    return { items, del: db.del, lists: prefs.lists };
+  },
+  merge(r) {
+    const byIdx = new Map(db.items.map((it, i) => [it.id, i]));
+    for (const [id, t] of Object.entries(r.del || {})) {
+      if ((db.del[id] || 0) < t) db.del[id] = t;
+      const i = byIdx.get(id); if (i !== undefined && db.items[i] && db.items[i].updatedAt <= t) db.items[i] = null;
+    }
+    for (const x of r.items || []) {
+      if ((db.del[x.id] || 0) >= x.updatedAt) continue;
+      const i = byIdx.get(x.id), cur = i !== undefined ? db.items[i] : null;
+      if (cur && cur.updatedAt >= x.updatedAt) continue;
+      const c = clean(x); if (!c) continue;
+      if (cur && cur.photo && !c.photo) c.photo = cur.photo; // la photo reste sur l'appareil qui l'a
+      i !== undefined ? (db.items[i] = c) : db.items.push(c);
+    }
+    db.items = db.items.filter(Boolean);
+    if (Array.isArray(r.lists)) { const l = [...new Set([...prefs.lists, ...r.lists])]; if (l.length !== prefs.lists.length) { prefs.lists = l; savePrefs(); } }
+  },
+  async now(manual) {
+    if (!this.acc) return;
+    if (this.busy) { this.again = true; return; }
+    if (!navigator.onLine) { this.err = 'Hors ligne : envoi au retour de la connexion'; this.render(); return; }
+    this.busy = true; this.again = false; clearTimeout(this.timer);
+    try {
+      const r = await this.api('sync', this.payload());
+      const before = JSON.stringify(db.items);
+      this.merge(r);
+      if (JSON.stringify(db.items) !== before) { save(true); render(); }
+      this.acc.last = r.at || Date.now(); this.err = ''; this.store();
+      if (r.mustChange && !this.pass) { this.passForm(true); if (!$('#settings').open) { this.render(); $('#settings').showModal(); } toast('Choisis un nouveau mot de passe'); }
+      if (manual) toast('Sauvegardé');
+    } catch (e) {
+      if (e.status === 401) { this.acc = null; this.store(); toast('Reconnecte-toi pour continuer la sauvegarde'); }
+      else this.err = e.status === 413 ? 'Sauvegarde pleine : supprime des éléments' : 'Pas de connexion : envoi plus tard';
+    } finally { this.busy = false; this.render(); if (this.again) this.soon(); }
+  },
+  async enter(create) {
+    const user = $('#acUser')?.value.trim() || '', pass = $('#acPw')?.value || '';
+    if (user.length < 3) return toast('Pseudo : 3 caractères minimum');
+    if (pass.length < 5) return toast('Mot de passe : 5 caractères minimum');
+    if (!navigator.onLine) return toast('Il faut une connexion pour se connecter');
+    try {
+      const r = await this.api('compte', { action: create ? 'register' : 'login', user, pass }, null);
+      this.acc = { name: r.name, token: r.token, last: 0 }; this.store(); this.err = '';
+      const demo = new Set(db.demo), n = db.items.length; // les exemples jamais touchés n'ont rien à faire sur un vrai compte
+      db.items = db.items.filter(i => !(demo.has(i.id) && i.updatedAt <= db.seedAt)); db.demo = [];
+      if (db.items.length !== n) { save(true); render(); }
+      toast(create ? 'Compte créé' : 'Connecté');
+      this.pass = false; await this.now();
+      if (r.mustChange) this.passForm(true);
+    } catch (e) { toast(e.message); }
+    this.render();
+  },
+  async logout() {
+    if (!confirm('Se déconnecter ? Tes données restent sur cet appareil.')) return;
+    await this.now();
+    try { await this.api('compte', { action: 'logout' }); } catch {}
+    this.acc = null; this.store(); this.pass = false; this.render(); toast('Déconnecté');
+  },
+  passForm(on) { this.pass = on; this.render(); },
+  async changePass() {
+    const pass = $('#acOld')?.value || '', newPass = $('#acNew')?.value || '';
+    if (newPass.length < 5) return toast('Nouveau mot de passe : 5 caractères minimum');
+    try { await this.api('compte', { action: 'password', pass, newPass }); this.pass = false; this.render(); toast('Mot de passe changé'); }
+    catch (e) { toast(e.message); if (e.status === 401 && !e.keep) { this.acc = null; this.store(); this.render(); } }
+  },
+  render() {
+    const g = $('#acct'); if (!g) return;
+    const demoBtn = $('[data-act=demo]'); if (demoBtn) demoBtn.style.display = this.acc ? 'none' : '';
+    if (!this.acc) {
+      g.innerHTML = `<div class="g-row"><span>Compte</span><small>Facultatif</small></div>
+        <div class="g-row ac-f"><input id="acUser" autocomplete="username" placeholder="Pseudo" maxlength="20" autocapitalize="off" spellcheck="false"><input id="acPw" type="password" autocomplete="current-password" placeholder="Mot de passe" maxlength="200"></div>
+        <div class="g-row"><span class="row"><button class="mini-btn wide" data-act="acLogin">Se connecter</button><button class="mini-btn wide" data-act="acRegister">Créer un compte</button></span></div>
+        <p class="hint">Sauvegarde tes données en ligne et retrouve-les sur ton iPhone, ton iPad ou ton ordi. Sans compte, tout reste sur cet appareil.</p>`;
+      return;
+    }
+    const st = this.busy ? 'Envoi…' : this.err || (this.acc.last ? `Sauvegardé à ${new Date(this.acc.last).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Pas encore sauvegardé');
+    g.innerHTML = `<div class="g-row"><span>Compte</span><small>${esc(this.acc.name)}</small></div>
+      <div class="g-row"><small class="ac-st">${esc(st)}</small><span class="row"><button class="mini-btn wide" data-act="acSync">Sauvegarder</button></span></div>
+      ${this.pass ? `<div class="g-row ac-f"><input id="acOld" type="password" autocomplete="current-password" placeholder="Mot de passe actuel"><input id="acNew" type="password" autocomplete="new-password" placeholder="Nouveau (5 caractères min.)"></div>
+      <div class="g-row"><span class="row"><button class="mini-btn wide" data-act="acPassSave">Valider</button><button class="mini-btn wide" data-act="acPassCancel">Annuler</button></span></div>`
+      : `<div class="g-row"><span class="row"><button class="mini-btn wide" data-act="acPass">Changer le mot de passe</button><button class="mini-btn wide danger" data-act="acLogout">Se déconnecter</button></span></div>`}
+      <p class="hint">Chaque modification est enregistrée ici, puis sauvegardée en ligne dès que la connexion est là.</p>`;
+  },
+};
+window.addEventListener('online', () => Sync.now());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) Sync.now(); });
+setInterval(() => { if (!document.hidden) Sync.now(); }, 60000);
+
 
 const S = { page: PAGES.some(p => p[0] === prefs.page) ? prefs.page : 'day', cursor: today(), q: '', tf: 'today', ncat: 'all', nsel: '' };
 const byId = id => db.items.find(i => i.id === id);
@@ -426,7 +578,7 @@ function pNotesRight() {
   const notes = notesFiltered(), n = notes.find(x => x.id === S.nsel) || notes[0];
   if (!n) return pageHead('Notes', '', `<button class="ibtn" data-act="new" aria-label="Nouvelle note">${IC.plus}</button>`, 'var(--sport)') + '<p class="empty">Choisis ou crée une note.</p>';
   return pageHead(esc(n.title), '', `<button class="ibtn" data-act="open" data-id="${n.id}" aria-label="Modifier">${IC.edit}</button><button class="ibtn" data-act="new" aria-label="Nouvelle note">${IC.plus}</button>`, 'var(--sport)')
-    + `<div class="ndet"><div class="dt">${cap(F.full.format(new Date(n.updatedAt)))}</div>${n.category ? `<span class="ch l cat" style="--c:${col(CATC[n.category])}">${CATS[n.category]}</span>` : ''}${n.photo ? `<img src="${n.photo}" alt="">` : ''}<p>${esc(n.notes)}</p></div>`;
+    + `<div class="ndet"><div class="dt">${cap(F.full.format(new Date(n.updatedAt)))}</div>${n.category ? `<span class="ch l cat" style="--c:${col(CATC[n.category])}">${CATS[n.category]}</span>` : ''}${n.photo ? `<img src="${n.photo}" alt="">` : n.ph ? '<p class="ph-away">Photo sur un autre appareil</p>' : ''}<p>${esc(n.notes)}</p></div>`;
 }
 
 /* ---------- rendu principal ---------- */
@@ -779,14 +931,20 @@ document.addEventListener('click', e => {
     case 'theme': prefs.theme = isDark() ? 'light' : 'dark'; savePrefs(); applyTheme(); break;
     case 'setTheme': prefs.theme = el.dataset.v; savePrefs(); applyTheme(); break;
     case 'cover': prefs.cover = el.dataset.v; savePrefs(); applyTheme(); break;
-    case 'settings': $('#stats').textContent = `${db.items.length} éléments`; applyTheme(); $('#settings').showModal(); break;
+    case 'settings': $('#stats').textContent = `${db.items.length} éléments`; applyTheme(); Sync.render(); $('#settings').showModal(); break;
+    case 'acLogin': case 'acRegister': Sync.enter(act === 'acRegister'); break;
+    case 'acLogout': Sync.logout(); break;
+    case 'acPass': Sync.passForm(true); break;
+    case 'acPassCancel': Sync.passForm(false); break;
+    case 'acPassSave': Sync.changePass(); break;
+    case 'acSync': Sync.now(true); break;
     case 'setclose': $('#settings').close(); break;
     case 'edclose': ed.close(); break;
     case 'phdel': editPhoto = ''; showPhoto(); break;
-    case 'eddelete': { const it = byId(editing); if (it && confirm(`Supprimer « ${it.title} » ?${recurring(it) ? ' Toutes les répétitions seront supprimées.' : ''}`)) { db.items = db.items.filter(x => x.id !== editing); save(); ed.close(); render(); toast('Supprimé'); } break; }
+    case 'eddelete': { const it = byId(editing); if (it && confirm(`Supprimer « ${it.title} » ?${recurring(it) ? ' Toutes les répétitions seront supprimées.' : ''}`)) { forget([editing]); db.items = db.items.filter(x => x.id !== editing); save(); ed.close(); render(); toast('Supprimé'); } break; }
     case 'export': exportData(); break;
-    case 'demo': if (confirm('Remplacer tes données par la démo ?')) { db = { items: seed(), fired: {} }; save(); S.cursor = today(); $('#settings').close(); render(); toast('Démo rechargée'); } break;
-    case 'wipe': if (confirm('Tout effacer ? Cette action est définitive. Pense à exporter avant.')) { db = { items: [], fired: {} }; prefs.lists = []; savePrefs(); save(); $('#settings').close(); render(); toast('Tout est effacé'); } break;
+    case 'demo': if (confirm('Remplacer tes données par la démo ?')) { const old = db; db = demoDb(); db.del = old.del; forget(old.items.map(i => i.id)); save(); S.cursor = today(); $('#settings').close(); render(); toast('Démo rechargée'); } break;
+    case 'wipe': if (confirm(Sync.acc ? 'Tout effacer, ici et sur ton compte (donc sur tous tes appareils) ? Cette action est définitive.' : 'Tout effacer ? Cette action est définitive. Pense à exporter avant.')) { const old = db; db = { items: [], fired: {}, t: 0, del: old.del, demo: [], seedAt: 0 }; forget(old.items.map(i => i.id)); prefs.lists = []; savePrefs(); save(); $('#settings').close(); render(); toast('Tout est effacé'); } break;
   }
 });
 $('#prio').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { editPrio = +b.dataset.p; showPrio(); } });
@@ -863,5 +1021,5 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) tick
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 matchMedia('(min-width: 900px)').addEventListener?.('change', render);
 window.addEventListener('storage', e => { if (e.key === KEY) { db = loadDb() || db; render(); } });
-applyTheme(); render(); setTimeout(checkReminders, 1500);
+applyTheme(); render(); setTimeout(checkReminders, 1500); setTimeout(() => Sync.now(), 800);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('sw.js').catch(() => {});

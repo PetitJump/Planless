@@ -3,3 +3,6 @@ Thumbs.db
 *.log
 .env
 planless-presentation.mp4
+.admin/
+node_modules/
+.vercel/

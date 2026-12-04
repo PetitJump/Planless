@@ -3,7 +3,7 @@
 Ce projet a été réalisé avec l'aide de l'IA (Claude Code) : je donne les idées, je choisis le résultat, je teste, je refais.
 
 Agenda façon carnet, en double page : jour, semaine, mois, année, tâches, rappels et notes.
-Gratuit, open source, sans compte, sans pub, utilisable hors ligne. Les données restent sur ton appareil.
+Gratuit, open source, sans pub, utilisable hors ligne. Compte facultatif : sans compte, les données restent sur ton appareil ; avec un compte (pseudo et mot de passe), elles sont sauvegardées en ligne et synchronisées entre tes appareils.
 
 ## Landing page
 
@@ -21,15 +21,13 @@ Une démo en ligne arrive bientôt.
 - Notes rangées par catégorie, avec photo, et recherche.
 - Thème clair ou sombre, couleur de couverture au choix, export et import `.json`.
 - Sur ordinateur, iPhone, iPad et Android, installable sur l'écran d'accueil.
+- Compte facultatif pour sauvegarder en ligne et synchroniser ses appareils. Tout marche hors ligne, l'envoi se fait au retour de la connexion. Les photos restent sur l'appareil.
 
 ## Fichiers
 
-- `index.html` : structure, éditeur, recherche, réglages
-- `style.css` : agenda relié, onglets intercalaires, clair et sombre
-- `app.js` : données, vues, rappels, import/export
-- `sw.js` : cache hors ligne
-- `manifest.webmanifest`, `icons/` : installation sur l'écran d'accueil
-- `site/` : landing page
+- `index.html`, `site.css`, `site.js`, `liens.js`, `img/` : landing page
+- `app/` : l'appli (`index.html`, `style.css`, `app.js`, `sw.js` pour le hors ligne, `manifest.webmanifest` et `icons/` pour l'écran d'accueil)
+- `api/` : comptes et sauvegarde en ligne (fonctions Vercel, base Upstash Redis)
 
 ## Licence
 
