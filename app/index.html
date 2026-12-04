@@ -94,8 +94,25 @@
       <div class="grp" id="acct"></div>
       <div class="grp"><div class="g-row"><span>Fichier</span><span class="row"><button class="mini-btn wide" data-act="export">Exporter</button><label class="mini-btn wide">Importer<input type="file" id="importFile" accept="application/json,.json" hidden></label></span></div>
         <p class="hint">Une copie de tes données dans un fichier, à garder où tu veux.</p></div>
-      <div class="grp" id="demoGrp"><div class="g-row"><span>Démo</span><span class="row"><button class="mini-btn wide" data-act="demo">Recharger</button><button class="mini-btn wide danger" data-act="wipe">Tout effacer</button></span></div></div>
+      <div class="grp"><div class="g-row"><span>Données</span><span class="row"><button class="mini-btn wide danger" data-act="wipe">Tout effacer</button></span></div></div>
       <p class="hint center">Planless · gratuit, compte facultatif, sans pub · <span id="stats"></span></p>
+    </div>
+  </div>
+</dialog>
+
+<!-- premier lancement : compte ou pas -->
+<dialog id="welcome" aria-label="Bienvenue">
+  <div class="set">
+    <div class="ed-bar"><span></span><b>Bienvenue sur Planless</b><span></span></div>
+    <div class="ed-body">
+      <p class="wl-lead">Tu veux te connecter à un compte&nbsp;?</p>
+      <div class="grp">
+        <div class="g-row ac-f"><input id="wUser" autocomplete="username" placeholder="Pseudo" maxlength="20" autocapitalize="off" spellcheck="false"><input id="wPw" type="password" autocomplete="current-password" placeholder="Mot de passe" maxlength="200"></div>
+        <div class="g-row"><span class="row"><button class="mini-btn wide" data-act="wLogin">Se connecter</button><button class="mini-btn wide" data-act="wRegister">Créer un compte</button></span></div>
+        <p class="hint">Avec un compte, tes données sont sauvegardées en ligne et tu les retrouves sur tous tes appareils.</p>
+      </div>
+      <button class="wl-skip" data-act="wSkip">Continuer sans compte</button>
+      <p class="hint center">Sans compte, tout reste sur cet appareil. Tu pourras en créer un plus tard dans les réglages.</p>
     </div>
   </div>
 </dialog>

@@ -276,7 +276,7 @@ mark{background:color-mix(in srgb,var(--sport) 30%,transparent);color:inherit;bo
 
 /* ================= dialogues ================= */
 dialog{border:0;padding:0;background:var(--paper2);color:var(--ink);border-radius:18px;width:min(740px,calc(100% - 24px));max-height:calc(100dvh - 40px);box-shadow:0 30px 80px rgb(0 0 0/.4);overflow:hidden}
-#settings,#searchDlg{width:min(560px,calc(100% - 24px))}
+#settings,#searchDlg,#welcome{width:min(560px,calc(100% - 24px))}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgb(20 18 26/.45)}
 @media (max-width:600px){dialog{margin:auto auto 0;width:100%!important;max-width:100%;border-radius:18px 18px 0 0;max-height:calc(100dvh - 30px)}}
@@ -362,3 +362,5 @@ textarea.g-in{resize:vertical;min-height:90px}
 .ac-f{gap:8px}.g-row.ac-f input:not([type=checkbox]){flex:1;max-width:none;text-align:left;color:var(--ink);min-width:0}
 .ac-st{flex:1}
 .ph-away{color:var(--muted);font-style:italic;font-size:14px}
+.wl-lead{margin:4px 4px 12px;font-size:18px;font-weight:700}
+.wl-skip{display:block;width:100%;margin:14px 0 0;padding:13px;border-radius:12px;background:var(--card);font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 1px 2px rgb(0 0 0/.04)}

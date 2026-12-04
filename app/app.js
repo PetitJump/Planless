@@ -67,35 +67,6 @@ const IC = {
   dash: '<svg viewBox="0 0 24 24"><path d="M7 12h10"/></svg>',
 };
 
-/* ---------- photos de démo (dessinées ici) ---------- */
-function drawPhoto(kind) {
-  try {
-    const c = document.createElement('canvas'); c.width = 480; c.height = 360; const g = c.getContext('2d');
-    const lg = (a, b) => { const x = g.createLinearGradient(0, 0, 0, 360); x.addColorStop(0, a); x.addColorStop(1, b); return x; };
-    if (kind === 'montagne') {
-      g.fillStyle = lg('#9ec5f0', '#f6d9c6'); g.fillRect(0, 0, 480, 360);
-      g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(360, 110, 42, 0, 7); g.fill();
-      g.fillStyle = '#7d8fb3'; g.beginPath(); g.moveTo(-20, 360); g.lineTo(150, 130); g.lineTo(300, 360); g.fill();
-      g.fillStyle = '#5c6f96'; g.beginPath(); g.moveTo(140, 360); g.lineTo(330, 160); g.lineTo(520, 360); g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.moveTo(150, 130); g.lineTo(118, 172); g.lineTo(178, 168); g.fill();
-      g.fillStyle = '#4f8a5a'; g.fillRect(0, 320, 480, 40);
-    } else if (kind === 'salle') {
-      g.fillStyle = lg('#f3c1d6', '#c9a8ee'); g.fillRect(0, 0, 480, 360);
-      g.fillStyle = '#2b2a33'; g.fillRect(110, 172, 260, 16);
-      for (const x of [90, 120, 340, 370]) { g.beginPath(); g.roundRect(x - 14, 120, 28, 120, 8); g.fill(); }
-      g.fillStyle = 'rgba(255,255,255,.6)'; g.font = 'bold 34px "Comic Neue", sans-serif'; g.fillText('3 x / semaine', 125, 300);
-    } else {
-      g.fillStyle = lg('#fbe3b8', '#f2c79a'); g.fillRect(0, 0, 480, 360);
-      g.fillStyle = '#fff'; g.beginPath(); g.arc(240, 185, 120, 0, 7); g.fill();
-      g.fillStyle = '#f0e6d8'; g.beginPath(); g.arc(240, 185, 92, 0, 7); g.fill();
-      g.fillStyle = '#e8b04a'; g.beginPath(); g.ellipse(225, 175, 52, 34, .3, 0, 7); g.fill();
-      g.fillStyle = '#6fa86b'; for (const [x, y] of [[270, 210], [285, 160], [200, 222]]) { g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); }
-      g.fillStyle = '#d9573b'; for (const [x, y] of [[300, 190], [215, 140]]) { g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); }
-    }
-    return c.toDataURL('image/jpeg', .8);
-  } catch { return ''; }
-}
-
 /* ---------- données ---------- */
 function clean(x) {
   if (!x || typeof x !== 'object' || !TYPES.includes(x.type)) return null;
@@ -117,76 +88,18 @@ function clean(x) {
   };
 }
 
-function seed() {
-  const ws = weekStart(today()), t = today(), D = n => addDays(ws, n), T = n => addDays(t, n);
-  const out = [];
-  const ev = (date, start, end, title, color, x = {}) => out.push(clean({ type: 'event', date, start, end, title, color, ...x }));
-  const tk = (date, title, color, list, x = {}) => out.push(clean({ type: 'task', date, title, color, list, ...x }));
-  const nt = (title, notes, color, days, x = {}) => out.push(clean({ type: 'note', title, notes, color, updatedAt: Date.now() - days * 864e5, ...x }));
-  ev(D(0), '09:00', '11:00', 'Cours réseau', 'cours', { notes: 'Salle 104' });
-  ev(D(0), '14:00', '16:00', 'TP système', 'cours');
-  ev(D(1), '14:30', '15:00', 'Dentiste', 'rdv', { remind: '15', notes: 'Pense à ta carte Vitale' });
-  ev(D(1 - 7 * 14), '18:00', '19:30', 'Salle, dos', 'sport', { repeat: 'weekly' });
-  ev(D(2), '10:00', '12:00', 'Projet C, my_ls', 'cours', { notes: 'Salle 204' });
-  ev(D(2), '14:00', '15:30', 'Cours algo', 'cours');
-  ev(D(3), '09:00', '11:00', 'Partiel blanc', 'cours', { remind: '1440' });
-  ev(D(3 - 7 * 14), '18:00', '19:30', 'Salle, jambes', 'sport', { repeat: 'weekly', remind: '60' });
-  ev(D(4), '09:00', '11:00', 'Partiel de maths', 'cours', { remind: '1440' });
-  ev(D(4), '12:30', '13:30', 'Déjeuner avec Inès', 'perso');
-  ev(D(4), '20:00', '23:00', 'Soirée chez Léo', 'perso', { notes: 'Ramener les jeux !' });
-  ev(D(5), '', '', 'Marché de Noël', 'rdv', { allDay: true });
-  ev(D(5), '21:00', '23:00', 'Ciné entre potes', 'perso', { repeat: 'weekly', remind: '30' });
-  ev(D(6 - 7 * 20), '10:30', '11:30', 'Footing', 'sport', { repeat: 'weekly' });
-  ev(D(6), '13:00', '15:00', 'Repas de famille', 'perso');
-  ev(D(8), '09:00', '12:00', 'TP réseau', 'cours');
-  ev(D(10), '19:30', '22:00', 'Resto', 'perso');
-  ev(D(11), '17:00', '17:30', 'Coiffeur', 'rdv', { remind: '60' });
-  ev(D(14), '10:00', '11:00', 'Oral de projet', 'cours', { remind: '1440' });
-  ev(D(17), '15:00', '15:30', 'Banque', 'rdv');
-  ev(D(18), '', '', 'Fin des cours', 'teal', { allDay: true });
-  ev(D(23), '', '', 'Anniversaire de maman', 'note', { allDay: true, repeat: 'yearly' });
-  ev(T(0), '', '', 'Journal', 'note', { allDay: true, repeat: 'daily' });
-  tk(T(-1), 'Rendre le rapport de TP', 'cours', 'École', { remind: '60', start: '18:00', priority: 3 });
-  tk(addDays(t, -30), 'Brossage de dents matin', 'note', 'Routine', { repeat: 'daily', start: '08:00' });
-  tk(addDays(t, -30), 'Petit-déjeuner', 'note', 'Routine', { repeat: 'daily', start: '08:30' });
-  tk(t, 'Appeler maman', 'perso', 'Perso', { done: true, doneAt: Date.now() - 36e5, start: '12:00' });
-  tk(t, 'Lessive', 'note', 'Maison', { start: '17:00' });
-  tk(t, 'Réviser algo', 'cours', 'École', { start: '20:00', remind: '15', priority: 2, subtasks: [{ t: 'Tri fusion', done: true }, { t: 'Graphes', done: false }, { t: 'Piles et files', done: false }] });
-  tk(addDays(t, -30), 'Brossage de dents soir', 'note', 'Routine', { repeat: 'daily', start: '22:00' });
-  tk(t, 'Préparer le sac de sport', 'sport', 'Perso', { repeat: 'weekly', start: '17:30' });
-  tk(T(1), 'Courses', 'note', 'Courses', { start: '18:00', subtasks: [{ t: 'Pâtes', done: false }, { t: 'Œufs', done: false }, { t: 'Café', done: true }, { t: 'Lait', done: false }] });
-  tk(T(2), 'Acheter du café', 'note', 'Courses');
-  tk(addMonths(T(3), -10), 'Payer le loyer', 'perso', 'Maison', { repeat: 'monthly', remind: '1440', start: '09:00', priority: 3 });
-  tk(T(5), 'Répondre au mail du stage', 'rdv', 'École', { priority: 1, url: 'https://mail.google.com' });
-  tk(T(6), 'Réserver le train de Noël', 'teal', 'Perso', { priority: 2 });
-  tk(T(17), 'Acheter les cadeaux de Noël', 'note', 'Perso');
-  tk('', 'Ranger le bureau', 'violet', 'Maison');
-  tk('', 'Trier les photos du téléphone', 'violet', 'Perso');
-  tk('', 'Lire le chapitre 4', 'cours', 'École');
-  nt('Journal', "Réveillé à 8 h 10 après 7 h 20 de sommeil. Petit-déjeuner, puis cours de réseau. L'après-midi a filé vite, séance de salle le soir.", 'note', 0, { category: 'autre' });
-  nt('Programme salle', 'Lundi : pecs\nJeudi : jambes\nDimanche : footing', 'sport', 1, { category: 'important', photo: drawPhoto('salle') });
-  nt('Week-end à la montagne', 'Idée pour janvier : rando le samedi, chalet le soir. Regarder les trains.', 'teal', 2, { category: 'voyage', photo: drawPhoto('montagne') });
-  nt('Journal', 'Journée calme. Révisions algo le matin, appel avec maman, footing de 30 minutes.', 'note', 3, { category: 'autre' });
-  nt('Recettes faciles', 'pâtes carbo, omelette, wok de légumes, bowl riz poulet', 'cours', 4, { category: 'famille', photo: drawPhoto('plat') });
-  nt('Idées portfolio', '• page projets\n• mode sombre\n• vidéo démo', 'rdv', 5, { category: 'travail' });
-  nt('Révisions algo', 'tri fusion, graphes, piles et files', 'violet', 6, { category: 'ecole' });
-  nt('Factures du mois', 'loyer le 5, forfait téléphone le 12, abonnement salle le 15', 'perso', 7, { category: 'factures' });
-  nt('Cadeaux de Noël', 'maman : un livre\npapa : une écharpe', 'sport', 8, { category: 'famille' });
-  nt('Notes de la semaine', '• finir le portfolio\n• 3 séances de sport\n• cadeaux de Noël', 'note', 0, { week: ws });
-  return out;
-}
-
 function fromRaw(d) {
-  if (d && Array.isArray(d.items)) return {
-    items: d.items.map(clean).filter(Boolean), fired: d.fired && typeof d.fired === 'object' ? d.fired : {}, t: +d.t || 0,
-    del: d.del && typeof d.del === 'object' ? d.del : {}, demo: Array.isArray(d.demo) ? d.demo : [], seedAt: +d.seedAt || 0,
+  if (!d || !Array.isArray(d.items)) return null;
+  // anciennes versions : retire les exemples de démo jamais modifiés
+  const demo = new Set(Array.isArray(d.demo) ? d.demo : []), seedAt = +d.seedAt || 0;
+  return {
+    items: d.items.map(clean).filter(it => it && !(demo.has(it.id) && it.updatedAt <= seedAt)),
+    fired: d.fired && typeof d.fired === 'object' ? d.fired : {}, t: +d.t || 0,
+    del: d.del && typeof d.del === 'object' ? d.del : {},
   };
-  return null;
 }
 function loadDb() { try { return fromRaw(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } }
-/* base neuve avec la démo ; les exemples ne partent jamais sur le compte tant qu'on n'y touche pas */
-function demoDb(t = 0) { const items = seed(); return { items, fired: {}, t, del: {}, demo: items.map(i => i.id), seedAt: Date.now() }; }
-let db = loadDb() || demoDb();
+let db = loadDb() || { items: [], fired: {}, t: 0, del: {} };
 /* retient les suppressions pour les transmettre aux autres appareils */
 function forget(ids) { const now = Date.now(); for (const id of ids) db.del[id] = now; }
 let prefs = (() => { const def = { theme: 'auto', page: 'day', cover: 'plum', lists: [] }; try { return { ...def, ...JSON.parse(localStorage.getItem(PKEY) || '{}') }; } catch { return def; } })();
@@ -246,8 +159,7 @@ const Sync = {
   },
   soon() { if (!this.acc) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.now(), 1500); },
   payload() {
-    const demo = new Set(db.demo);
-    const items = db.items.filter(i => !(demo.has(i.id) && i.updatedAt <= db.seedAt)).map(({ photo, ...i }) => ({ ...i, ph: !!photo || i.ph }));
+    const items = db.items.map(({ photo, ...i }) => ({ ...i, ph: !!photo || i.ph }));
     return { items, del: db.del, lists: prefs.lists };
   },
   merge(r) {
@@ -285,18 +197,16 @@ const Sync = {
       else this.err = e.status === 413 ? 'Sauvegarde pleine : supprime des éléments' : 'Pas de connexion : envoi plus tard';
     } finally { this.busy = false; this.render(); if (this.again) this.soon(); }
   },
-  async enter(create) {
-    const user = $('#acUser')?.value.trim() || '', pass = $('#acPw')?.value || '';
+  async enter(create, w) {
+    const user = $(w ? '#wUser' : '#acUser')?.value.trim() || '', pass = $(w ? '#wPw' : '#acPw')?.value || '';
     if (user.length < 3) return toast('Pseudo : 3 caractères minimum');
     if (pass.length < 5) return toast('Mot de passe : 5 caractères minimum');
     if (!navigator.onLine) return toast('Il faut une connexion pour se connecter');
     try {
       const r = await this.api('compte', { action: create ? 'register' : 'login', user, pass }, null);
       this.acc = { name: r.name, token: r.token, last: 0 }; this.store(); this.err = '';
-      const demo = new Set(db.demo), n = db.items.length; // les exemples jamais touchés n'ont rien à faire sur un vrai compte
-      db.items = db.items.filter(i => !(demo.has(i.id) && i.updatedAt <= db.seedAt)); db.demo = [];
-      if (db.items.length !== n) { save(true); render(); }
       toast(create ? 'Compte créé' : 'Connecté');
+      if (w) welcomeDone();
       this.pass = false; await this.now();
       if (r.mustChange) this.passForm(true);
     } catch (e) { toast(e.message); }
@@ -317,7 +227,6 @@ const Sync = {
   },
   render() {
     const g = $('#acct'); if (!g) return;
-    const demoBtn = $('[data-act=demo]'); if (demoBtn) demoBtn.style.display = this.acc ? 'none' : '';
     if (!this.acc) {
       g.innerHTML = `<div class="g-row"><span>Compte</span><small>Facultatif</small></div>
         <div class="g-row ac-f"><input id="acUser" autocomplete="username" placeholder="Pseudo" maxlength="20" autocapitalize="off" spellcheck="false"><input id="acPw" type="password" autocomplete="current-password" placeholder="Mot de passe" maxlength="200"></div>
@@ -934,6 +843,8 @@ document.addEventListener('click', e => {
     case 'settings': $('#stats').textContent = `${db.items.length} éléments`; applyTheme(); Sync.render(); $('#settings').showModal(); break;
     case 'acLogin': case 'acRegister': Sync.enter(act === 'acRegister'); break;
     case 'acLogout': Sync.logout(); break;
+    case 'wLogin': case 'wRegister': Sync.enter(act === 'wRegister', true); break;
+    case 'wSkip': welcomeDone(); break;
     case 'acPass': Sync.passForm(true); break;
     case 'acPassCancel': Sync.passForm(false); break;
     case 'acPassSave': Sync.changePass(); break;
@@ -943,8 +854,7 @@ document.addEventListener('click', e => {
     case 'phdel': editPhoto = ''; showPhoto(); break;
     case 'eddelete': { const it = byId(editing); if (it && confirm(`Supprimer « ${it.title} » ?${recurring(it) ? ' Toutes les répétitions seront supprimées.' : ''}`)) { forget([editing]); db.items = db.items.filter(x => x.id !== editing); save(); ed.close(); render(); toast('Supprimé'); } break; }
     case 'export': exportData(); break;
-    case 'demo': if (confirm('Remplacer tes données par la démo ?')) { const old = db; db = demoDb(); db.del = old.del; forget(old.items.map(i => i.id)); save(); S.cursor = today(); $('#settings').close(); render(); toast('Démo rechargée'); } break;
-    case 'wipe': if (confirm(Sync.acc ? 'Tout effacer, ici et sur ton compte (donc sur tous tes appareils) ? Cette action est définitive.' : 'Tout effacer ? Cette action est définitive. Pense à exporter avant.')) { const old = db; db = { items: [], fired: {}, t: 0, del: old.del, demo: [], seedAt: 0 }; forget(old.items.map(i => i.id)); prefs.lists = []; savePrefs(); save(); $('#settings').close(); render(); toast('Tout est effacé'); } break;
+    case 'wipe': if (confirm(Sync.acc ? 'Tout effacer, ici et sur ton compte (donc sur tous tes appareils) ? Cette action est définitive.' : 'Tout effacer ? Cette action est définitive. Pense à exporter avant.')) { const old = db; db = { items: [], fired: {}, t: 0, del: old.del }; forget(old.items.map(i => i.id)); prefs.lists = []; savePrefs(); save(); $('#settings').close(); render(); toast('Tout est effacé'); } break;
   }
 });
 $('#prio').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { editPrio = +b.dataset.p; showPrio(); } });
@@ -1022,4 +932,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 matchMedia('(min-width: 900px)').addEventListener?.('change', render);
 window.addEventListener('storage', e => { if (e.key === KEY) { db = loadDb() || db; render(); } });
 applyTheme(); render(); setTimeout(checkReminders, 1500); setTimeout(() => Sync.now(), 800);
+/* premier lancement : on demande si on veut un compte (une seule fois) */
+function welcomeDone() { prefs.welcomed = true; savePrefs(); const w = $('#welcome'); if (w.open) w.close(); }
+$('#welcome').addEventListener('cancel', () => { prefs.welcomed = true; savePrefs(); });
+if (!prefs.welcomed && !Sync.acc && !db.items.length) $('#welcome').showModal();
+else if (!prefs.welcomed) { prefs.welcomed = true; savePrefs(); }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('sw.js').catch(() => {});
