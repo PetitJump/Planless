@@ -845,7 +845,9 @@ document.addEventListener('click', e => {
     case 'acLogout': Sync.logout(); break;
     case 'wLogin': case 'wRegister': Sync.enter(act === 'wRegister', true); break;
     case 'wSkip': welcomeDone(); break;
-    case 'install': $('#settings').close(); Install.run(); break;
+    case 'install': if ($('#settings').open) $('#settings').close(); Install.prompt(); break;
+    case 'tuto': if ($('#settings').open) $('#settings').close(); Install.tuto(); break;
+    case 'tutoClose': $('#tuto').close(); break;
     case 'instClose': Install.hide(true); break;
     case 'acPass': Sync.passForm(true); break;
     case 'acPassCancel': Sync.passForm(false); break;
@@ -938,45 +940,147 @@ applyTheme(); render(); setTimeout(checkReminders, 1500); setTimeout(() => Sync.
 function welcomeDone() { prefs.welcomed = true; savePrefs(); const w = $('#welcome'); if (w.open) w.close(); setTimeout(Install.offer, 600); }
 $('#welcome').addEventListener('cancel', () => { prefs.welcomed = true; savePrefs(); });
 /* ---------- installation sur l'écran d'accueil ----------
-   Android, Chrome et Edge : vrai bouton « Installer » (une touche). iPhone et iPad : Apple ne le permet pas,
-   on montre où toucher dans Safari. Rien n'est affiché si l'appli est déjà installée. */
-const SHARE = '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-const ADDHOME = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+   Chaque navigateur a son chemin : on détecte l'appareil et le navigateur et on montre un tuto pas à pas
+   (modifiable si la détection se trompe). Chrome, Edge et Samsung peuvent installer en une touche :
+   dans ce cas un vrai bouton « Installer » apparaît en plus. Lien direct vers le tuto : /app/?installer */
+const IK = {
+  share: '<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
+  add: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+  dv: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',
+  dh: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  inst: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 7.5v6M9.5 11l2.5 2.5 2.5-2.5M8 20.5h8"/></svg>',
+  ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+};
+const k = n => `<i class="tk">${IK[n]}</i>`;
+const ADD_OK = { i: 'ok', t: 'Touche «&nbsp;Ajouter&nbsp;». Planless est sur ton écran d\'accueil.' };
+const GUIDES = {
+  iphone: {
+    label: 'iPhone et iPad',
+    navs: {
+      safari: ['Safari', [
+        { i: 'share', t: `Touche le bouton Partager ${k('share')}. Il est en bas de l'écran (sur iPad, en haut à droite). Sur les derniers iPhone, ouvre d'abord le menu ${k('dh')}.` },
+        { i: 'add', t: `Fais défiler et touche «&nbsp;Sur l'écran d'accueil&nbsp;» ${k('add')}.` }, ADD_OK]],
+      chrome: ['Chrome', [
+        { i: 'share', t: `Touche le bouton Partager ${k('share')}, dans la barre d'adresse en haut à droite.` },
+        { i: 'add', t: `Touche «&nbsp;Sur l'écran d'accueil&nbsp;» ${k('add')}. Si tu ne le vois pas, fais défiler la liste vers le bas.` }, ADD_OK]],
+      firefox: ['Firefox', [
+        { i: 'menu', t: `Touche le menu ${k('menu')} en bas à droite.` },
+        { i: 'share', t: `Touche «&nbsp;Partager&nbsp;» ${k('share')}.` },
+        { i: 'add', t: `Touche «&nbsp;Sur l'écran d'accueil&nbsp;» ${k('add')}, puis «&nbsp;Ajouter&nbsp;».` }]],
+      edge: ['Edge', [
+        { i: 'dh', t: `Touche le menu ${k('dh')} en bas au milieu.` },
+        { i: 'share', t: `Touche «&nbsp;Partager&nbsp;» ${k('share')}.` },
+        { i: 'add', t: `Touche «&nbsp;Sur l'écran d'accueil&nbsp;» ${k('add')}, puis «&nbsp;Ajouter&nbsp;».` }]],
+      autre: ['Autre navigateur', [
+        { i: 'share', t: `Cherche le bouton Partager ${k('share')}, souvent dans le menu du navigateur.` },
+        { i: 'add', t: `Touche «&nbsp;Sur l'écran d'accueil&nbsp;» ${k('add')}, puis «&nbsp;Ajouter&nbsp;».` },
+        { i: 'ok', t: 'Tu ne trouves pas&nbsp;? Ouvre ce lien dans Safari, c\'est le plus simple.' }]],
+    },
+  },
+  android: {
+    label: 'Android',
+    navs: {
+      chrome: ['Chrome', [
+        { i: 'dv', t: `Touche le menu ${k('dv')} en haut à droite.` },
+        { i: 'inst', t: `Touche «&nbsp;Installer l'application&nbsp;» ou «&nbsp;Ajouter à l'écran d'accueil&nbsp;».` },
+        { i: 'ok', t: 'Confirme avec «&nbsp;Installer&nbsp;». Planless est sur ton écran d\'accueil.' }]],
+      firefox: ['Firefox', [
+        { i: 'dv', t: `Touche le menu ${k('dv')}, en bas à droite (ou en haut, selon où est ta barre d'adresse).` },
+        { i: 'add', t: `Touche «&nbsp;Ajouter à l'écran d'accueil&nbsp;» ${k('add')}. Sur certaines versions, il s'appelle «&nbsp;Installer&nbsp;».` },
+        { i: 'ok', t: 'Confirme avec «&nbsp;Ajouter&nbsp;». Planless est sur ton écran d\'accueil.' }]],
+      samsung: ['Samsung Internet', [
+        { i: 'menu', t: `Touche le menu ${k('menu')} en bas à droite.` },
+        { i: 'add', t: `Touche «&nbsp;Ajouter la page à&nbsp;» ${k('add')}, puis «&nbsp;Écran d'accueil&nbsp;».` },
+        { i: 'ok', t: 'Confirme avec «&nbsp;Ajouter&nbsp;». Planless est sur ton écran d\'accueil.' }]],
+      edge: ['Edge', [
+        { i: 'dh', t: `Touche le menu ${k('dh')} en bas au milieu.` },
+        { i: 'add', t: `Touche «&nbsp;Ajouter au téléphone&nbsp;» ou «&nbsp;Ajouter à l'écran d'accueil&nbsp;» ${k('add')}.` },
+        { i: 'ok', t: 'Confirme avec «&nbsp;Installer&nbsp;» ou «&nbsp;Ajouter&nbsp;».' }]],
+      opera: ['Opera', [
+        { i: 'dv', t: `Touche le menu ${k('dv')} en haut à droite.` },
+        { i: 'add', t: `Touche «&nbsp;Écran d'accueil&nbsp;» ou «&nbsp;Ajouter à l'écran d'accueil&nbsp;» ${k('add')}.` },
+        { i: 'ok', t: 'Confirme avec «&nbsp;Ajouter&nbsp;».' }]],
+      autre: ['Autre navigateur', [
+        { i: 'dv', t: `Ouvre le menu du navigateur ${k('dv')}.` },
+        { i: 'add', t: `Cherche «&nbsp;Ajouter à l'écran d'accueil&nbsp;» ou «&nbsp;Installer&nbsp;» ${k('add')}.` },
+        { i: 'ok', t: 'Tu ne trouves pas&nbsp;? Ouvre ce lien dans Chrome, c\'est le plus simple.' }]],
+    },
+  },
+  pc: {
+    label: 'Ordinateur',
+    navs: {
+      chrome: ['Chrome', [
+        { i: 'inst', t: `Clique sur l'icône d'installation ${k('inst')} à droite de la barre d'adresse. Pas d'icône&nbsp;? Menu ${k('dv')} puis «&nbsp;Installer Planless&nbsp;».` },
+        { i: 'ok', t: 'Confirme avec «&nbsp;Installer&nbsp;». Planless s\'ouvre dans sa propre fenêtre.' }]],
+      edge: ['Edge', [
+        { i: 'inst', t: `Clique sur l'icône d'installation ${k('inst')} dans la barre d'adresse. Pas d'icône&nbsp;? Menu ${k('dh')}, «&nbsp;Applications&nbsp;», puis «&nbsp;Installer Planless&nbsp;».` },
+        { i: 'ok', t: 'Confirme avec «&nbsp;Installer&nbsp;».' }]],
+      safari: ['Safari (Mac)', [
+        { i: 'share', t: `Menu «&nbsp;Fichier&nbsp;», puis «&nbsp;Ajouter au Dock&nbsp;».` },
+        { i: 'ok', t: 'Confirme avec «&nbsp;Ajouter&nbsp;». Planless est dans ton Dock.' }]],
+      firefox: ['Firefox', [
+        { i: 'ok', t: 'Firefox n\'installe pas les applis web sur ordinateur. Pas grave&nbsp;: Planless marche très bien dans un onglet. Ajoute-le à tes favoris pour le retrouver.' },
+        { i: 'inst', t: 'Pour l\'avoir dans sa propre fenêtre, ouvre ce lien dans Chrome ou Edge.' }]],
+      autre: ['Autre navigateur', [
+        { i: 'inst', t: `Cherche «&nbsp;Installer&nbsp;» dans la barre d'adresse ou le menu du navigateur.` },
+        { i: 'ok', t: 'Sinon, Planless marche très bien dans un onglet&nbsp;: ajoute-le à tes favoris.' }]],
+    },
+  },
+};
+function detectNav() {
+  const u = navigator.userAgent;
+  const dev = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iphone' : /Android/.test(u) ? 'android' : 'pc';
+  let nav = 'autre';
+  if (dev === 'iphone') nav = /EdgiOS/.test(u) ? 'edge' : /FxiOS/.test(u) ? 'firefox' : /CriOS/.test(u) ? 'chrome' : /OPiOS|OPT\//.test(u) ? 'autre' : /Safari/.test(u) ? 'safari' : 'autre';
+  else if (dev === 'android') nav = /SamsungBrowser/.test(u) ? 'samsung' : /EdgA/.test(u) ? 'edge' : /OPR\/|Opera/.test(u) ? 'opera' : /Firefox/.test(u) ? 'firefox' : /Chrome\//.test(u) && !/; wv\)/.test(u) ? 'chrome' : 'autre';
+  else nav = /Edg\//.test(u) ? 'edge' : /Firefox/.test(u) ? 'firefox' : /Chrome\//.test(u) ? 'chrome' : /Safari/.test(u) ? 'safari' : 'autre';
+  return { dev, nav };
+}
 const Install = {
   evt: null,
   standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
-  ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1),
-  android: /Android/.test(navigator.userAgent),
-  waited: 0,
-  can() { return !this.standalone && (!!this.evt || this.ios || this.android); },
-  sync() { $('#instGrp').hidden = !this.can(); },
-  offer() { // proposé une fois, sans gêner l'accueil
+  sel: detectNav(),
+  asked: /[?&]installer\b/.test(location.search),
+  can() { return !this.standalone && (this.sel.dev !== 'pc' || !!this.evt); },
+  sync() { $('#instGrp').hidden = this.standalone; },
+  offer() { // proposé une fois, après l'accueil
     Install.sync();
-    if (!Install.can() || prefs.instHidden || $('#welcome').open) return;
-    // Android : Chrome peut proposer son bouton un peu plus tard ; sinon on montre le menu
-    if (Install.android && !Install.evt) {
-      if (!Install.waited) { Install.waited = Date.now() + 5000; setTimeout(Install.offer, 5000); return; }
-      if (Date.now() < Install.waited - 50) return;
-    }
-    Install.show();
+    if (Install.standalone || $('#welcome').open) return;
+    if (Install.asked) { Install.asked = false; history.replaceState(null, '', location.pathname); return Install.tuto(); }
+    if (!Install.can() || prefs.instHidden) return;
+    Install.bar();
   },
-  show() {
+  bar() {
     const b = $('#instBar');
-    b.innerHTML = this.evt
-      ? `<img src="icons/icon.svg" alt=""><div><b>Installe Planless</b><span>Sur ton écran d'accueil, comme une vraie appli.</span></div><button class="ib-go" data-act="install">Installer</button><button class="ib-x" data-act="instClose" aria-label="Fermer">×</button>`
-      : this.android
-      ? `<img src="icons/icon.svg" alt=""><div><b>Installe Planless</b><span>Dans Chrome, touche le menu <i class="ib-ic ib-dots">⋮</i> en haut à droite, puis «&nbsp;Installer l'application&nbsp;» ou «&nbsp;Ajouter à l'écran d'accueil&nbsp;».</span></div><button class="ib-x" data-act="instClose" aria-label="Fermer">×</button>`
-      : `<img src="icons/icon.svg" alt=""><div><b>Ajoute Planless à ton écran d'accueil</b><span>Dans Safari, touche <i class="ib-ic">${SHARE}</i> Partager, puis <i class="ib-ic">${ADDHOME}</i> « Sur l'écran d'accueil ».</span><small>Pas d'icône Partager en bas&nbsp;? Elle est dans le menu ⋯</small></div><button class="ib-x" data-act="instClose" aria-label="Fermer">×</button>`;
-    b.hidden = false; requestAnimationFrame(() => b.classList.add('show'));
+    b.innerHTML = `<img src="icons/icon.svg" alt=""><div><b>Installe Planless</b><span>Sur ton écran d'accueil, comme une vraie appli.</span></div>`
+      + (this.evt ? '<button class="ib-go" data-act="install">Installer</button>' : '<button class="ib-go" data-act="tuto">Comment&nbsp;?</button>')
+      + '<button class="ib-x" data-act="instClose" aria-label="Fermer">×</button>';
+    clearTimeout(this.ht); b.hidden = false; requestAnimationFrame(() => b.classList.add('show'));
   },
-  hide(forever) { const b = $('#instBar'); b.classList.remove('show'); setTimeout(() => (b.hidden = true), 300); if (forever) { prefs.instHidden = true; savePrefs(); } },
-  async run() {
-    if (this.evt) { const e = this.evt; this.evt = null; e.prompt(); const r = await e.userChoice.catch(() => null); this.hide(r?.outcome === 'accepted'); this.sync(); }
-    else if (this.ios || this.android) this.show();
+  hide(forever) { const b = $('#instBar'); b.classList.remove('show'); clearTimeout(this.ht); this.ht = setTimeout(() => (b.hidden = true), 300); if (forever) { prefs.instHidden = true; savePrefs(); } },
+  async prompt() {
+    const e = this.evt; if (!e) return this.tuto();
+    this.evt = null; e.prompt(); const r = await e.userChoice.catch(() => null);
+    if (r?.outcome === 'accepted') { this.hide(true); if ($('#tuto').open) $('#tuto').close(); } else this.renderTuto();
+  },
+  tuto() { this.hide(false); this.renderTuto(); if (!$('#tuto').open) $('#tuto').showModal(); },
+  renderTuto() {
+    const { dev, nav } = this.sel, g = GUIDES[dev], n = g.navs[nav] || g.navs.autre;
+    const opts = (o, cur) => Object.entries(o).map(([v, x]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${Array.isArray(x) ? x[0] : x.label}</option>`).join('');
+    $('#tutoBody').innerHTML = (this.standalone ? '<p class="tu-done">Planless est déjà installé sur cet appareil ✓</p>' : '')
+      + (this.evt ? `<button class="tu-one" data-act="install">${IK.inst}Installer en une touche</button><p class="tu-or">ou à la main&nbsp;:</p>` : '')
+      + `<div class="tu-sel"><label>Appareil<select id="tuDev">${opts(GUIDES, dev)}</select></label><label>Navigateur<select id="tuNav">${opts(g.navs, nav in g.navs ? nav : 'autre')}</select></label></div>`
+      + `<ol class="tu-steps">${n[1].map((s, i) => `<li><span class="tu-n">${i + 1}</span><span class="tu-i">${IK[s.i]}</span><p>${s.t}</p></li>`).join('')}</ol>`
+      + `<p class="hint center">Fais ces étapes sur cette page, celle de l'appli.</p>`;
   },
 };
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); Install.evt = e; Install.offer(); });
-addEventListener('appinstalled', () => { Install.evt = null; Install.standalone = true; Install.hide(true); Install.sync(); toast('Planless est installé'); });
+document.addEventListener('change', e => {
+  if (e.target.id === 'tuDev') { Install.sel = { dev: e.target.value, nav: detectNav().dev === e.target.value ? detectNav().nav : Object.keys(GUIDES[e.target.value].navs)[0] }; Install.renderTuto(); }
+  if (e.target.id === 'tuNav') { Install.sel = { ...Install.sel, nav: e.target.value }; Install.renderTuto(); }
+});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); Install.evt = e; if ($('#tuto').open) Install.renderTuto(); else if (!$('#instBar').hidden) Install.bar(); else Install.offer(); });
+addEventListener('appinstalled', () => { Install.evt = null; Install.standalone = true; Install.hide(true); Install.sync(); if ($('#tuto').open) $('#tuto').close(); toast('Planless est installé'); });
 
 if (!prefs.welcomed && !Sync.acc && !db.items.length) $('#welcome').showModal();
 else if (!prefs.welcomed) { prefs.welcomed = true; savePrefs(); }

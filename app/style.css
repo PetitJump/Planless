@@ -276,7 +276,7 @@ mark{background:color-mix(in srgb,var(--sport) 30%,transparent);color:inherit;bo
 
 /* ================= dialogues ================= */
 dialog{border:0;padding:0;background:var(--paper2);color:var(--ink);border-radius:18px;width:min(740px,calc(100% - 24px));max-height:calc(100dvh - 40px);box-shadow:0 30px 80px rgb(0 0 0/.4);overflow:hidden}
-#settings,#searchDlg,#welcome{width:min(560px,calc(100% - 24px))}
+#settings,#searchDlg,#welcome,#tuto{width:min(560px,calc(100% - 24px))}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgb(20 18 26/.45)}
 @media (max-width:600px){dialog{margin:auto auto 0;width:100%!important;max-width:100%;border-radius:18px 18px 0 0;max-height:calc(100dvh - 30px)}}
@@ -371,8 +371,23 @@ textarea.g-in{resize:vertical;min-height:90px}
 .inst-bar div{display:grid;gap:2px;font-size:14px;line-height:1.35;flex:1;min-width:0}
 .inst-bar b{font-size:15.5px}
 .inst-bar small{color:var(--muted);font-size:12.5px}
-.ib-ic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--soft);vertical-align:-5px;margin:0 1px}
-.ib-ic svg{width:16px;height:16px;fill:none;stroke:#2f7cf6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ib-go{flex:none;padding:9px 14px;border-radius:11px;background:#5a3a63;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
 .ib-x{flex:none;width:30px;height:30px;border-radius:50%;background:var(--soft);font-size:19px;line-height:1;color:var(--muted);cursor:pointer;align-self:flex-start}
-.ib-dots{font-style:normal;font-weight:900;font-size:17px;color:#2f7cf6}
+/* tuto d'installation */
+.tu-sel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.tu-sel label{display:grid;gap:4px;font-size:13px;font-weight:800;color:var(--muted)}
+.tu-sel select{padding:10px 12px;border-radius:11px;background:var(--card);color:var(--ink);font-size:16px;font-weight:700;border:1px solid var(--line)}
+.tu-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tu-steps li{display:grid;grid-template-columns:28px 46px 1fr;align-items:center;gap:12px;padding:14px;background:var(--card);border-radius:14px;box-shadow:0 1px 2px rgb(0 0 0/.04)}
+.tu-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#5a3a63;color:#fff;font-weight:800;font-size:15px}
+.tu-i{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--soft)}
+.tu-i svg,.tk svg,.tu-one svg{fill:none;stroke:#2f7cf6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tu-i svg{width:26px;height:26px}
+.tu-steps p{margin:0;font-size:16px;line-height:1.45}
+.tk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--soft);vertical-align:-6px;margin:0 1px}
+.tk svg{width:17px;height:17px}
+.tk circle,.tu-i circle{fill:#2f7cf6;stroke:none}
+.tu-one{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px;border-radius:14px;background:#5a3a63;color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.tu-one svg{width:24px;height:24px;stroke:#fff}
+.tu-or{margin:12px 4px 8px;color:var(--muted);font-weight:700;font-size:14px}
+.tu-done{margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--soft);font-weight:800}
