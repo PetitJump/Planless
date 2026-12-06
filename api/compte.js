@@ -2,6 +2,7 @@
 /* POST /api/compte { action, user, pass, newPass }
    action : register (créer), login (se connecter), password (changer), logout (se déconnecter) */
 const L = require('./_lib');
+const MAX_USERS = 200;
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return L.send(res, 405, { error: 'Méthode non autorisée' });
@@ -14,9 +15,15 @@ module.exports = async (req, res) => {
       if (await L.limited('ip:' + L.ipOf(req), 30)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });
 
       if (b.action === 'register') {
+        // au plus 5 comptes créés par adresse et par jour, et 200 comptes en tout (base gratuite partagée)
+        const made = L.K.rl('reg:' + L.ipOf(req));
+        if ((+(await L.redis('GET', made)) || 0) >= 5) return L.send(res, 429, { error: 'Trop de comptes créés, réessaie demain' });
+        if ((await L.redis('SCARD', L.K.users)) >= MAX_USERS) return L.send(res, 403, { error: 'Plus de place pour de nouveaux comptes' });
         const rec = { name: u.name, ...L.hashPass(b.pass), created: Date.now(), mustChange: false };
         const ok = await L.redis('SET', L.K.user(u.key), JSON.stringify(rec), 'NX');
         if (!ok) return L.send(res, 409, { error: 'Ce pseudo est déjà pris' });
+        await L.redis('SADD', L.K.users, u.key);
+        if ((await L.redis('INCR', made)) === 1) await L.redis('EXPIRE', made, 86400);
         return L.send(res, 200, { token: await L.newToken(u.key), name: rec.name, mustChange: false });
       }
       if (await L.limited('u:' + u.key, 10)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });

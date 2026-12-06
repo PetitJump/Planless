@@ -10,6 +10,8 @@ const K = {
   toks: k => `${P}ut:${k}`,      // ensemble des jetons d'un compte
   data: k => `${P}d:${k}`,       // données synchronisées du compte
   rl: s => `${P}rl:${s}`,        // compteur d'essais
+  users: `${P}us`,               // ensemble des comptes (pour le plafond)
+  bw: (s, day) => `${P}bw:${s}:${day}`, // octets échangés par jour (compte ou "all")
 };
 
 async function redis(...cmd) {
@@ -57,15 +59,21 @@ async function auth(req) {
   return rec ? { key, rec, h } : null;
 }
 
-/* au plus `max` essais par quart d'heure */
-async function limited(id, max) {
+/* au plus `max` essais par période (un quart d'heure par défaut) */
+async function limited(id, max, ttl = 900) {
   const n = await redis('INCR', K.rl(id));
-  if (n === 1) await redis('EXPIRE', K.rl(id), 900);
+  if (n === 1) await redis('EXPIRE', K.rl(id), ttl);
   return n > max;
+}
+/* ajoute `n` à un compteur du jour, vrai si ça dépasse `max` */
+async function overBudget(key, n, max) {
+  const v = await redis('INCRBY', key, n);
+  if (v === n) await redis('EXPIRE', key, 2 * 86400);
+  return v > max;
 }
 const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '?').split(',')[0].trim();
 
 function send(res, code, body) { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(body)); }
 function bodyOf(req) { const b = req.body; if (b && typeof b === 'object') return b; try { return JSON.parse(b || '{}'); } catch { return {}; } }
 
-module.exports = { K, redis, getJson, userKey, passOk, hashPass, checkPass, sha, newToken, auth, limited, ipOf, send, bodyOf };
+module.exports = { K, redis, getJson, userKey, passOk, hashPass, checkPass, sha, newToken, auth, limited, overBudget, ipOf, send, bodyOf };

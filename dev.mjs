@@ -16,6 +16,8 @@ global.__planlessRedis = async ([c, k, v, opt]) => {
     case 'SET': if (opt === 'NX' && mem.has(k)) return null; mem.set(k, v); return 'OK';
     case 'DEL': return +mem.delete(k) + +sets.delete(k);
     case 'INCR': { const n = (+mem.get(k) || 0) + 1; mem.set(k, String(n)); return n; }
+    case 'INCRBY': { const n = (+mem.get(k) || 0) + +v; mem.set(k, String(n)); return n; }
+    case 'SCARD': return sets.get(k)?.size || 0;
     case 'EXPIRE': return 1;
     case 'SADD': { const s = sets.get(k) || new Set(); sets.set(k, s); const had = s.has(v); s.add(v); return had ? 0 : 1; }
     case 'SREM': return +!!sets.get(k)?.delete(v);

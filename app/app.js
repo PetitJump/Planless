@@ -35,6 +35,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const isYmd = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const isHm = s => typeof s === 'string' && /^\d{2}:\d{2}$/.test(s);
+/* identifiant sûr (il finit dans le HTML) et date plausible (pas dans le futur lointain) */
+const isId = s => typeof s === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(s);
+const okT = (v, def = Date.now()) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, Date.now() + 864e5) : def; };
 const col = c => `var(--${COLORS[c] || c === 'today' ? c : 'rdv'})`;
 const fmt = o => new Intl.DateTimeFormat('fr-FR', o);
 const F = { long: fmt({ weekday: 'long', day: 'numeric', month: 'long' }), short: fmt({ weekday: 'long', day: 'numeric', month: 'short' }), dm: fmt({ day: 'numeric', month: 'short' }), dmy: fmt({ day: 'numeric', month: 'short', year: 'numeric' }), full: fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) };
@@ -74,17 +77,17 @@ function clean(x) {
   const photo = typeof x.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.photo) && x.photo.length < 700000 ? x.photo : '';
   const url = typeof x.url === 'string' && /^https?:\/\/\S+$/i.test(x.url.trim()) ? x.url.trim().slice(0, 500) : '';
   return {
-    id: typeof x.id === 'string' && x.id ? x.id.slice(0, 40) : uid(), type: x.type,
+    id: isId(x.id) ? x.id : uid(), type: x.type,
     title: str(x.title, 200) || 'Sans titre', notes: str(x.notes, 20000), url,
     color: COLORS[x.color] ? x.color : 'rdv',
     date: isYmd(x.date) ? x.date : '', start: isHm(x.start) ? x.start : '', end: isHm(x.end) ? x.end : '',
     allDay: !!x.allDay, repeat: REPS[x.repeat] ? x.repeat : 'none', until: isYmd(x.until) ? x.until : '',
     remind: Object.hasOwn(REMS, String(x.remind ?? '')) ? String(x.remind ?? '') : '', remindOn: x.remindOn !== false,
-    done: !!x.done, doneAt: Number(x.doneAt) || 0, doneOn: Array.isArray(x.doneOn) ? x.doneOn.filter(isYmd) : [],
+    done: !!x.done, doneAt: okT(x.doneAt, 0), doneOn: Array.isArray(x.doneOn) ? x.doneOn.filter(isYmd) : [],
     priority: [0, 1, 2, 3].includes(Number(x.priority)) ? Number(x.priority) : 0,
     subtasks: Array.isArray(x.subtasks) ? x.subtasks.filter(s => s && typeof s.t === 'string').slice(0, 50).map(s => ({ t: s.t.slice(0, 200), done: !!s.done })) : [],
     week: isYmd(x.week) ? x.week : '', list: str(x.list, 40).trim(), category: CATS[x.category] ? x.category : '', photo, ph: !!x.ph,
-    createdAt: Number(x.createdAt) || Date.now(), updatedAt: Number(x.updatedAt) || Date.now(),
+    createdAt: okT(x.createdAt), updatedAt: okT(x.updatedAt),
   };
 }
 
@@ -95,7 +98,7 @@ function fromRaw(d) {
   return {
     items: d.items.map(clean).filter(it => it && !(demo.has(it.id) && it.updatedAt <= seedAt)),
     fired: d.fired && typeof d.fired === 'object' ? d.fired : {}, t: +d.t || 0,
-    del: d.del && typeof d.del === 'object' ? d.del : {},
+    del: d.del && typeof d.del === 'object' ? Object.fromEntries(Object.entries(d.del).filter(([id, t]) => isId(id) && okT(t, 0)).map(([id, t]) => [id, okT(t)])) : {},
   };
 }
 function loadDb() { try { return fromRaw(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } }
@@ -164,20 +167,23 @@ const Sync = {
   },
   merge(r) {
     const byIdx = new Map(db.items.map((it, i) => [it.id, i]));
-    for (const [id, t] of Object.entries(r.del || {})) {
+    for (const [id, t0] of Object.entries(r.del && typeof r.del === 'object' ? r.del : {})) {
+      if (!isId(id)) continue;
+      const t = okT(t0, 0); if (!t) continue;
       if ((db.del[id] || 0) < t) db.del[id] = t;
       const i = byIdx.get(id); if (i !== undefined && db.items[i] && db.items[i].updatedAt <= t) db.items[i] = null;
     }
-    for (const x of r.items || []) {
-      if ((db.del[x.id] || 0) >= x.updatedAt) continue;
-      const i = byIdx.get(x.id), cur = i !== undefined ? db.items[i] : null;
-      if (cur && cur.updatedAt >= x.updatedAt) continue;
+    for (const x of Array.isArray(r.items) ? r.items : []) {
+      if (!x || !isId(x.id)) continue;
       const c = clean(x); if (!c) continue;
+      if ((db.del[c.id] || 0) >= c.updatedAt) continue;
+      const i = byIdx.get(c.id), cur = i !== undefined ? db.items[i] : null;
+      if (cur && cur.updatedAt >= c.updatedAt) continue;
       if (cur && cur.photo && !c.photo) c.photo = cur.photo; // la photo reste sur l'appareil qui l'a
       i !== undefined ? (db.items[i] = c) : db.items.push(c);
     }
     db.items = db.items.filter(Boolean);
-    if (Array.isArray(r.lists)) { const l = [...new Set([...prefs.lists, ...r.lists])]; if (l.length !== prefs.lists.length) { prefs.lists = l; savePrefs(); } }
+    if (Array.isArray(r.lists)) { const l = [...new Set([...prefs.lists, ...r.lists.filter(x => typeof x === 'string').map(x => x.slice(0, 40))])]; if (l.length !== prefs.lists.length) { prefs.lists = l; savePrefs(); } }
   },
   async now(manual) {
     if (!this.acc) return;
@@ -194,7 +200,7 @@ const Sync = {
       if (manual) toast('Sauvegardé');
     } catch (e) {
       if (e.status === 401) { this.acc = null; this.store(); toast('Reconnecte-toi pour continuer la sauvegarde'); }
-      else this.err = e.status === 413 ? 'Sauvegarde pleine : supprime des éléments' : 'Pas de connexion : envoi plus tard';
+      else this.err = e.status === 413 ? 'Sauvegarde pleine : supprime des éléments' : [429, 503].includes(e.status) ? e.message : 'Pas de connexion : envoi plus tard';
     } finally { this.busy = false; this.render(); if (this.again) this.soon(); }
   },
   async enter(create, w) {
@@ -243,9 +249,12 @@ const Sync = {
       <p class="hint">Chaque modification est enregistrée ici, puis sauvegardée en ligne dès que la connexion est là.</p>`;
   },
 };
+/* les modifications partent tout de suite (Sync.soon) ; sinon on va chercher celles des autres appareils
+   au retour sur l'appli (30 s mini entre deux) et toutes les 5 minutes, pour ménager la base gratuite */
+const since = ms => Sync.acc && Date.now() - (Sync.acc.last || 0) > ms;
 window.addEventListener('online', () => Sync.now());
-document.addEventListener('visibilitychange', () => { if (!document.hidden) Sync.now(); });
-setInterval(() => { if (!document.hidden) Sync.now(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && since(30000)) Sync.now(); });
+setInterval(() => { if (!document.hidden && (since(300000) || Sync.err)) Sync.now(); }, 60000);
 
 
 const S = { page: PAGES.some(p => p[0] === prefs.page) ? prefs.page : 'day', cursor: today(), q: '', tf: 'today', ncat: 'all', nsel: '' };
