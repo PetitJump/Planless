@@ -228,7 +228,7 @@ const Sync = {
   async changePass() {
     const pass = $('#acOld')?.value || '', newPass = $('#acNew')?.value || '';
     if (newPass.length < 5) return toast('Nouveau mot de passe : 5 caractères minimum');
-    try { await this.api('compte', { action: 'password', pass, newPass }); this.pass = false; this.render(); toast('Mot de passe changé'); }
+    try { await this.api('compte', { action: 'password', pass, newPass }); this.pass = false; this.render(); toast('Mot de passe changé, tes autres appareils sont déconnectés'); }
     catch (e) { toast(e.message); if (e.status === 401 && !e.keep) { this.acc = null; this.store(); this.render(); } }
   },
   render() {

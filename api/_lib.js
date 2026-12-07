@@ -65,6 +65,9 @@ async function limited(id, max, ttl = 900) {
   if (n === 1) await redis('EXPIRE', K.rl(id), ttl);
   return n > max;
 }
+/* compteurs d'échecs : on regarde d'abord, on ne compte que les essais ratés */
+const tooMany = async (id, max) => (+(await redis('GET', K.rl(id))) || 0) >= max;
+async function failed(id, ttl = 900) { if ((await redis('INCR', K.rl(id))) === 1) await redis('EXPIRE', K.rl(id), ttl); }
 /* ajoute `n` à un compteur du jour, vrai si ça dépasse `max` */
 async function overBudget(key, n, max) {
   const v = await redis('INCRBY', key, n);
@@ -76,4 +79,4 @@ const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket?.remoteA
 function send(res, code, body) { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(body)); }
 function bodyOf(req) { const b = req.body; if (b && typeof b === 'object') return b; try { return JSON.parse(b || '{}'); } catch { return {}; } }
 
-module.exports = { K, redis, getJson, userKey, passOk, hashPass, checkPass, sha, newToken, auth, limited, overBudget, ipOf, send, bodyOf };
+module.exports = { K, redis, getJson, userKey, passOk, hashPass, checkPass, sha, newToken, auth, limited, tooMany, failed, overBudget, ipOf, send, bodyOf };

@@ -26,9 +26,12 @@ module.exports = async (req, res) => {
         if ((await L.redis('INCR', made)) === 1) await L.redis('EXPIRE', made, 86400);
         return L.send(res, 200, { token: await L.newToken(u.key), name: rec.name, mustChange: false });
       }
-      if (await L.limited('u:' + u.key, 10)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });
+      // échecs comptés par pseudo ET adresse (10), plus une limite large par pseudo seul (100) :
+      // un inconnu ne peut plus bloquer la connexion du vrai propriétaire avec quelques essais
+      const ui = 'ui:' + u.key + ':' + L.ipOf(req), uu = 'u:' + u.key;
+      if (await L.tooMany(ui, 10) || await L.tooMany(uu, 100)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });
       const rec = await L.getJson(L.K.user(u.key));
-      if (!rec || !L.checkPass(b.pass, rec)) return L.send(res, 401, { error: 'Pseudo ou mot de passe incorrect' });
+      if (!rec || !L.checkPass(b.pass, rec)) { await L.failed(ui); await L.failed(uu); return L.send(res, 401, { error: 'Pseudo ou mot de passe incorrect' }); }
       return L.send(res, 200, { token: await L.newToken(u.key), name: rec.name, mustChange: !!rec.mustChange });
     }
 
@@ -36,12 +39,14 @@ module.exports = async (req, res) => {
     if (!a) return L.send(res, 401, { error: 'Session expirée, reconnecte-toi' });
 
     if (b.action === 'password') {
-      if (await L.limited('u:' + a.key, 10)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });
-      if (!L.checkPass(String(b.pass || ''), a.rec)) return L.send(res, 401, { error: 'Mot de passe actuel incorrect', keep: true });
+      if (await L.tooMany('pw:' + a.key, 10)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });
+      if (!L.checkPass(String(b.pass || ''), a.rec)) { await L.failed('pw:' + a.key); return L.send(res, 401, { error: 'Mot de passe actuel incorrect', keep: true }); }
       if (!L.passOk(b.newPass)) return L.send(res, 400, { error: 'Nouveau mot de passe : 5 caractères minimum' });
       const rec = { ...a.rec, ...L.hashPass(b.newPass), mustChange: false };
       await L.redis('SET', L.K.user(a.key), JSON.stringify(rec));
-      return L.send(res, 200, { ok: true });
+      // déconnecte tous les autres appareils, garde celui-ci
+      for (const h of await L.redis('SMEMBERS', L.K.toks(a.key))) if (h !== a.h) { await L.redis('DEL', L.K.tok(h)); await L.redis('SREM', L.K.toks(a.key), h); }
+      return L.send(res, 200, { ok: true, others: true });
     }
     if (b.action === 'logout') {
       await L.redis('DEL', L.K.tok(a.h));

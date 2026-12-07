@@ -27,8 +27,12 @@ global.__planlessRedis = async ([c, k, v, opt]) => {
 };
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon' };
 
+const rules = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).headers
+  .map(r => ({ re: new RegExp('^' + r.source.split('(.*)').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$'), headers: r.headers }));
+
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  for (const r of rules) if (r.re.test(url.pathname)) for (const h of r.headers) res.setHeader(h.key, h.value); // en-têtes de vercel.json
   if (url.pathname.startsWith('/api/')) {
     const name = url.pathname.slice(5).replace(/[^a-z]/g, '');
     let body = ''; for await (const c of req) body += c;
