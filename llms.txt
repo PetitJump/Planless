@@ -1,0 +1,33 @@
+# Planless
+
+> Agenda façon carnet, en double page : jour, semaine, mois, année, tâches, rappels et notes. Gratuit, open source (licence MIT), sans pub, compte facultatif. Marche dans le navigateur et hors ligne, sur ordinateur, iPhone, iPad et Android.
+
+- Site : https://planless.killianbonnin.com/
+- Appli : https://planless.killianbonnin.com/app/
+- Code source : https://github.com/PetitJump/Planless
+- Auteur : Killian Bonnin, étudiant à Epitech (https://killianbonnin.com). Projet réalisé avec l'aide de l'IA (Claude Code).
+
+## Fonctionnalités
+
+- Vues Jour, Semaine, Mois et Année, en double page, avec les mois en onglets sur le côté.
+- Tâches : tableau de bord (Aujourd'hui, À venir, Sans date, Toutes), listes, priorités, sous tâches, pièce jointe et lien. Ce qui est coché reste barré à sa place.
+- Rappels avant l'heure, et répétition chaque jour, semaine, mois ou année.
+- Notes rangées par catégorie, avec photo, et recherche.
+- Thème clair ou sombre, couleur de couverture au choix, export et import en JSON.
+- S'installe sur l'écran d'accueil (application web progressive), environ 120 Ko, sans passer par un store.
+
+## Compte et données
+
+- Sans compte : les données restent sur l'appareil.
+- Avec un compte gratuit et facultatif (pseudo et mot de passe) : sauvegarde en ligne et synchronisation entre appareils. Les photos restent sur l'appareil.
+- Aucune pub, aucun pistage publicitaire, données jamais revendues.
+
+## Installer
+
+- Ordinateur (PC, Mac ou Linux) : ouvrir https://planless.killianbonnin.com/app/ dans le navigateur. Sur Chrome ou Edge, « Installer » l'ajoute comme une appli.
+- iPhone et iPad : ouvrir l'appli, puis Partager et « Sur l'écran d'accueil ».
+- Android : ouvrir l'appli, puis « Installer » dans Chrome ou le menu du navigateur.
+
+## Planless ou Planmore
+
+Même idée d'agenda papier. Planless est gratuit en entier (0 €), open source, sans pistage, et marche aussi sur ordinateur et Android. Planmore est sur iPhone et iPad uniquement, avec un Premium payant (2,99 € par mois, prix de l'App Store français vérifié le 4 décembre 2026) pour les tâches qui se répètent, les sous tâches, les listes illimitées et l'export. Planmore est une marque de ses propriétaires, Planless n'y est pas lié.

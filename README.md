@@ -7,11 +7,11 @@ Gratuit, open source, sans pub, utilisable hors ligne. Compte facultatif : sans 
 
 ## Landing page
 
-Pour découvrir Planless : [killianbonnin.com/planless](https://killianbonnin.com/planless)
+Pour découvrir Planless : [planless.killianbonnin.com](https://planless.killianbonnin.com)
 
-## Démo
+## Appli
 
-Une démo en ligne arrive bientôt.
+L'appli est en ligne : [planless.killianbonnin.com/app](https://planless.killianbonnin.com/app/)
 
 ## Fonctionnalités
 
@@ -26,6 +26,7 @@ Une démo en ligne arrive bientôt.
 ## Fichiers
 
 - `index.html`, `site.css`, `site.js`, `liens.js`, `img/` : landing page
+- `robots.txt`, `sitemap.xml`, `llms.txt` : référencement, et résumé en texte pour les IA
 - `app/` : l'appli (`index.html`, `style.css`, `app.js`, `sw.js` pour le hors ligne, `manifest.webmanifest` et `icons/` pour l'écran d'accueil)
 - `api/` : comptes et sauvegarde en ligne (fonctions Vercel, base Upstash Redis)
 
