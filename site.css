@@ -164,3 +164,6 @@ h2{margin:0 0 8px;font-size:clamp(30px,3.4vw,42px);line-height:1.1;letter-spacin
 .inst .qr img{width:104px;height:104px;border-radius:8px;flex:none}
 .inst .qr span{font-size:14.5px;font-weight:700;color:var(--muted);line-height:1.35}
 .on-pc .inst .qr{display:flex}
+
+/* texte lu par les lecteurs d'écran, les moteurs et les IA, invisible à l'écran */
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

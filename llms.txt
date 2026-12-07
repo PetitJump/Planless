@@ -5,7 +5,7 @@
 - Site : https://planless.killianbonnin.com/
 - Appli : https://planless.killianbonnin.com/app/
 - Code source : https://github.com/PetitJump/Planless
-- Auteur : Killian Bonnin, étudiant à Epitech (https://killianbonnin.com). Projet réalisé avec l'aide de l'IA (Claude Code).
+- Auteur : Killian Bonnin, étudiant à Epitech (https://www.killianbonnin.com). Projet réalisé avec l'aide de l'IA (Claude Code).
 
 ## Fonctionnalités
 
