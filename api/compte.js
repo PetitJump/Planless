@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
   try {
     if (b.action === 'register' || b.action === 'login') {
       const u = L.userKey(b.user);
-      if (!u) return L.send(res, 400, { error: 'Pseudo : 3 à 20 lettres ou chiffres' });
+      if (!u) return L.send(res, 400, { error: 'Pseudo : 3 à 20 lettres (alphabet latin) ou chiffres' });
       if (!L.passOk(b.pass)) return L.send(res, 400, { error: 'Mot de passe : 5 caractères minimum' });
       if (await L.limited('ip:' + L.ipOf(req), 30)) return L.send(res, 429, { error: 'Trop d’essais, réessaie dans 15 minutes' });
 

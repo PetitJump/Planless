@@ -37,6 +37,7 @@ const isYmd = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const isHm = s => typeof s === 'string' && /^\d{2}:\d{2}$/.test(s);
 /* identifiant sûr (il finit dans le HTML) et date plausible (pas dans le futur lointain) */
 const isId = s => typeof s === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(s);
+const KEEP_DEL = 183 * 864e5; // une suppression est retenue 6 mois, puis oubliée
 const okT = (v, def = Date.now()) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, Date.now() + 864e5) : def; };
 const col = c => `var(--${COLORS[c] || c === 'today' ? c : 'rdv'})`;
 const fmt = o => new Intl.DateTimeFormat('fr-FR', o);
@@ -98,7 +99,7 @@ function fromRaw(d) {
   return {
     items: d.items.map(clean).filter(it => it && !(demo.has(it.id) && it.updatedAt <= seedAt)),
     fired: d.fired && typeof d.fired === 'object' ? d.fired : {}, t: +d.t || 0,
-    del: d.del && typeof d.del === 'object' ? Object.fromEntries(Object.entries(d.del).filter(([id, t]) => isId(id) && okT(t, 0)).map(([id, t]) => [id, okT(t)])) : {},
+    del: d.del && typeof d.del === 'object' ? Object.fromEntries(Object.entries(d.del).filter(([id, t]) => isId(id) && okT(t, 0) > Date.now() - KEEP_DEL).map(([id, t]) => [id, okT(t)])) : {},
   };
 }
 function loadDb() { try { return fromRaw(JSON.parse(localStorage.getItem(KEY))); } catch { return null; } }
@@ -163,13 +164,15 @@ const Sync = {
   soon() { if (!this.acc) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.now(), 1500); },
   payload() {
     const items = db.items.map(({ photo, ...i }) => ({ ...i, ph: !!photo || i.ph }));
+    const oldest = Date.now() - KEEP_DEL;
+    for (const id of Object.keys(db.del)) if (db.del[id] < oldest) delete db.del[id];
     return { items, del: db.del, lists: prefs.lists };
   },
   merge(r) {
     const byIdx = new Map(db.items.map((it, i) => [it.id, i]));
     for (const [id, t0] of Object.entries(r.del && typeof r.del === 'object' ? r.del : {})) {
       if (!isId(id)) continue;
-      const t = okT(t0, 0); if (!t) continue;
+      const t = okT(t0, 0); if (!t || t < Date.now() - KEEP_DEL) continue;
       if ((db.del[id] || 0) < t) db.del[id] = t;
       const i = byIdx.get(id); if (i !== undefined && db.items[i] && db.items[i].updatedAt <= t) db.items[i] = null;
     }

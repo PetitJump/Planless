@@ -13,6 +13,7 @@ const FIELDS = ['id', 'type', 'title', 'notes', 'url', 'color', 'date', 'start',
   'done', 'doneAt', 'doneOn', 'priority', 'subtasks', 'week', 'list', 'category', 'ph', 'createdAt', 'updatedAt'];
 const okId = s => typeof s === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(s);
 const day = () => new Date().toISOString().slice(0, 10);
+const KEEP_DEL = 183 * 864e5; // une suppression est retenue 6 mois, puis oubliée
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return L.send(res, 405, { error: 'Méthode non autorisée' });
@@ -33,12 +34,14 @@ module.exports = async (req, res) => {
     // répare d'éventuelles dates dans le futur lointain déjà stockées
     for (const it of Object.values(doc.items)) if (!(it.updatedAt <= later)) it.updatedAt = now;
     for (const id of Object.keys(doc.del)) if (!(doc.del[id] <= later)) doc.del[id] = now;
+    const oldest = now - KEEP_DEL;
+    for (const id of Object.keys(doc.del)) if (doc.del[id] < oldest) delete doc.del[id];
 
     const del = b.del && typeof b.del === 'object' ? b.del : {};
     for (const [id, t0] of Object.entries(del).slice(0, 20000)) {
       const t = okT(t0);
       if (!okId(id) || !t) continue;
-      if (!Object.hasOwn(doc.del, id) || doc.del[id] < t) doc.del[id] = t;
+      if (t >= oldest && (!Object.hasOwn(doc.del, id) || doc.del[id] < t)) doc.del[id] = t;
       if (Object.hasOwn(doc.items, id) && doc.items[id].updatedAt <= t) delete doc.items[id];
     }
     for (const it of Array.isArray(b.items) ? b.items.slice(0, 10000) : []) {

@@ -25,11 +25,12 @@ async function redis(...cmd) {
 }
 const getJson = async key => { const v = await redis('GET', key); try { return v ? JSON.parse(v) : null; } catch { return null; } };
 
-/* pseudo : 3 à 20 caractères, lettres, chiffres, espace, point, tiret, tiret bas */
+/* pseudo : 3 à 20 caractères, lettres de l'alphabet latin (accents compris), chiffres, espace, point, tiret, tiret bas.
+   Pas d'autres alphabets : un « А » cyrillique ressemble trait pour trait à un « A » et permettrait des pseudos sosies. */
 function userKey(name) {
   if (typeof name !== 'string') return null;
   const n = name.normalize('NFKC').trim();
-  if (!/^[\p{L}\p{N} ._-]{3,20}$/u.test(n)) return null;
+  if (!/^[\p{Script=Latin}0-9 ._-]{3,20}$/u.test(n)) return null;
   return { name: n, key: n.toLowerCase() };
 }
 const passOk = p => typeof p === 'string' && p.length >= 5 && p.length <= 200;
